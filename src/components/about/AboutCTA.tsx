@@ -11,7 +11,7 @@ export default function AboutCTA() {
           Ready to Work With a Team That Knows Your Industry?
         </h2>
         <p className="mt-5 max-w-[520px] text-[17px] leading-[1.7] text-white/70">
-          30 years of IT engineering meets production-grade AI. Let&apos;s talk about what
+          25 years of IT engineering meets production-grade AI. Let&apos;s talk about what
           you&apos;re building.
         </p>
         <div className="mt-10">
