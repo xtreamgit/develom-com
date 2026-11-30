@@ -9,7 +9,7 @@ import AboutCTA from '@/components/about/AboutCTA'
 export const metadata: Metadata = {
   title: 'About Develom | AI Engineering for Regulated Industries',
   description:
-    'Develom is an AI engineering firm founded by Hector DeJesus — 33 years of IT engineering, Google Cloud certified, building AI systems that regulated industries can trust.',
+    'Develom is an AI engineering firm founded by Hector DeJesus — 25 years of IT engineering, Google Cloud certified, building AI systems that regulated industries can trust.',
 }
 
 export default function AboutPage() {

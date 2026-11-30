@@ -139,7 +139,7 @@ export default function FinancialServicesPage() {
         columns: WHAT_WE_DO_COLUMNS,
       }}
       solutions={SOLUTIONS}
-      trust="Develom's implementation approach is built by a GCP Pro Architect with three decades of enterprise IT experience — including financial services deployments where audit trails aren't optional."
+      trust="Develom's implementation approach is built by a GCP Pro Architect with 25 years of enterprise IT experience — including financial services deployments where audit trails aren't optional."
       ctaClose={{
         headline: 'Find Compliant AI for Your Financial Services Firm',
         body: 'Tell us about your use case, regulatory exposure, and risk tolerance. We match you to AI that fits — and build the implementation path that holds up.',

@@ -138,7 +138,7 @@ export default function HealthcarePage() {
         columns: WHAT_WE_DO_COLUMNS,
       }}
       solutions={SOLUTIONS}
-      trust="Develom is led by a GCP Pro Architect with 33 years of IT implementation experience — including regulated-industry deployments where governance documentation isn't optional."
+      trust="Develom is led by a GCP Pro Architect with 25 years of IT implementation experience — including regulated-industry deployments where governance documentation isn't optional."
       ctaClose={{
         headline: 'Find the Right AI for Your Health System',
         body: 'Answer a few questions about your clinical environment and compliance posture. We match you to AI solutions built for healthcare — and the implementation path to deploy them safely.',

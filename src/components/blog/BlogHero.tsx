@@ -20,7 +20,7 @@ export default function BlogHero() {
 
         <p className="mt-6 max-w-[560px] text-[17px] leading-[1.75] text-white/80">
           Original analysis on AI automation, compliance engineering, and what actually works in
-          production — from an engineer who has been doing this for three decades.
+          production — from an engineer who has been doing this for 25 years.
         </p>
       </div>
     </section>

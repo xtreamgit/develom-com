@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 const credentials = [
   'Google Cloud Professional Architect',
-  '33 Years Enterprise IT in Regulated Industries',
+  '25 Years Enterprise IT in Regulated Industries',
   'AI & Machine Learning Certified',
   'GCP-Native Architecture Specialist',
   'DevSecOps & Zero-Trust Design',
@@ -15,11 +15,11 @@ export default function FounderSection() {
         <p className="text-label uppercase text-blue">WHY DEVELOM</p>
 
         <h2 className="mt-3 text-h2 text-navy">
-          33 Years Building Infrastructure for Regulated Industries. Now Applied to AI.
+          25 Years Building Infrastructure for Regulated Industries. Now Applied to AI.
         </h2>
 
         <p className="mt-5 text-lg leading-relaxed text-text">
-          Hector DeJesus has spent 33 years building the infrastructure that regulated industries
+          Hector DeJesus has spent 25 years building the infrastructure that regulated industries
           run on — data systems for healthcare organizations, platforms for financial institutions,
           architecture for environments where downtime isn{"'"}t acceptable and data handling
           isn{"'"}t negotiable. That experience is the foundation of every Develom engagement.

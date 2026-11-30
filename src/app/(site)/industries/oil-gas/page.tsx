@@ -140,7 +140,7 @@ export default function OilGasPage() {
         columns: WHAT_WE_DO_COLUMNS,
       }}
       solutions={SOLUTIONS}
-      trust="Develom's implementation methodology is designed for operational environments where the cost of a bad deployment isn't a sprint backlog item — it's a shutdown, an incident report, or a regulatory filing. GCP Pro Architect-led, 33 years of enterprise IT experience."
+      trust="Develom's implementation methodology is designed for operational environments where the cost of a bad deployment isn't a sprint backlog item — it's a shutdown, an incident report, or a regulatory filing. GCP Pro Architect-led, 25 years of enterprise IT experience."
       ctaClose={{
         headline: 'Find the Right AI for Your Oil & Gas Operation',
         body: 'Tell us about your operational environment, regulatory exposure, and deployment goals. We match you to AI built for high-consequence, compliance-heavy operations — and build the implementation path to deploy it safely.',
