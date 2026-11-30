@@ -18,7 +18,7 @@ const REASONS = [
 ]
 
 const STATS = [
-  { value: '33+', label: 'Years of IT engineering' },
+  { value: '25', label: 'Years of IT engineering' },
   { value: 'GCP', label: 'Professional Architect certified' },
   { value: '24h', label: 'Response within one business day' },
 ]
