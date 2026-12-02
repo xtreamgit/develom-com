@@ -17,7 +17,6 @@ export const Leads: CollectionConfig = {
     {
       name: 'name',
       type: 'text',
-      required: true,
     },
     {
       name: 'email',

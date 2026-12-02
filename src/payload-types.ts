@@ -762,7 +762,7 @@ export interface CaseStudy {
  */
 export interface Lead {
   id: number;
-  name: string;
+  name?: string | null;
   email: string;
   company?: string | null;
   /**

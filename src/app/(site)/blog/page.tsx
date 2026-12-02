@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { unstable_noStore as noStore } from 'next/cache'
+import SubscribeForm from '@/components/blog/SubscribeForm'
 import styles from './BlogIndex.module.css'
 
 export const metadata: Metadata = {
@@ -119,16 +120,13 @@ export default async function BlogPage({ searchParams }: PageProps) {
             <strong>New from Develom:</strong> AI Governance for Enterprise Teams — build
             accountability into every agent workflow.
           </span>
-          <div className={styles.subscribeBarForm}>
-            <input
-              className={styles.subscribeBarInput}
-              type="email"
-              placeholder="Your email address"
-            />
-            <button className={styles.subscribeBarBtn} type="button">
-              Subscribe
-            </button>
-          </div>
+          <SubscribeForm
+            formClassName={styles.subscribeBarForm}
+            inputClassName={styles.subscribeBarInput}
+            buttonClassName={styles.subscribeBarBtn}
+            statusClassName={styles.subscribeBarStatus}
+            errorClassName={styles.subscribeBarError}
+          />
         </div>
       </div>
 
@@ -384,16 +382,13 @@ export default async function BlogPage({ searchParams }: PageProps) {
                 enterprise deployments. No noise — shipped when it matters.
               </p>
             </div>
-            <div className={styles.newsletterForm}>
-              <input
-                className={styles.newsletterInput}
-                type="email"
-                placeholder="Your email address"
-              />
-              <button className={styles.newsletterBtn} type="button">
-                Subscribe
-              </button>
-            </div>
+            <SubscribeForm
+              formClassName={styles.newsletterForm}
+              inputClassName={styles.newsletterInput}
+              buttonClassName={styles.newsletterBtn}
+              statusClassName={styles.newsletterStatus}
+              errorClassName={styles.newsletterError}
+            />
           </div>
 
         </div>
