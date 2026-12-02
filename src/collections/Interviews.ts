@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isEmail } from '@/lib/email'
 
 export const Interviews: CollectionConfig = {
   slug: 'interviews',
@@ -8,7 +9,7 @@ export const Interviews: CollectionConfig = {
     group: 'Marketing',
   },
   access: {
-    create: () => true,
+    create: ({ req }) => !!req.user,
     read: ({ req }) => !!req.user,
     update: ({ req }) => !!req.user,
     delete: ({ req }) => !!req.user,
@@ -23,6 +24,8 @@ export const Interviews: CollectionConfig = {
       name: 'email',
       type: 'email',
       required: true,
+      validate: (value: string | null | undefined) =>
+        (!!value && isEmail(value)) || 'Please enter a valid email address.',
     },
     {
       name: 'company',
