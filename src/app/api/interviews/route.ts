@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { isEmail } from '@/lib/email'
 import { createRateLimiter } from '@/lib/rateLimit'
 
 const MAX_BODY_BYTES = 8 * 1024
@@ -188,11 +189,7 @@ export async function POST(req: NextRequest) {
   if (typeof name !== 'string' || name.trim().length < 2 || name.length > MAX_NAME_LENGTH) {
     return NextResponse.json({ message: 'Please enter your full name.' }, { status: 422 })
   }
-  if (
-    typeof email !== 'string' ||
-    email.length > MAX_EMAIL_LENGTH ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  ) {
+  if (typeof email !== 'string' || email.length > MAX_EMAIL_LENGTH || !isEmail(email)) {
     return NextResponse.json({ message: 'Please enter a valid email address.' }, { status: 422 })
   }
   if (

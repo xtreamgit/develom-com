@@ -3,6 +3,8 @@ import type { PayloadRequest } from 'payload'
 import { Interviews } from '@/collections/Interviews'
 
 const create = Interviews.access?.create as (args: { req: PayloadRequest }) => boolean
+const emailField = Interviews.fields.find((field) => 'name' in field && field.name === 'email')
+const validateEmail = (emailField as { validate: (value: string) => true | string }).validate
 
 describe('Interviews collection access', () => {
   it('blocks anonymous creates through the REST and GraphQL APIs', () => {
@@ -11,5 +13,11 @@ describe('Interviews collection access', () => {
 
   it('allows signed-in admins to create interviews', () => {
     expect(create({ req: { user: { id: 1 } } as unknown as PayloadRequest })).toBe(true)
+  })
+
+  it('accepts the work emails the interview form accepts, including punycode TLDs', () => {
+    expect(validateEmail('jane@example.com')).toBe(true)
+    expect(validateEmail('jane@example.xn--p1ai')).toBe(true)
+    expect(validateEmail('not-an-email')).toBe('Please enter a valid email address.')
   })
 })
