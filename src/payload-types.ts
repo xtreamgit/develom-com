@@ -83,7 +83,6 @@ export interface Config {
     'latest-models': LatestModel;
     'compliance-deadlines': ComplianceDeadline;
     'social-posts': SocialPost;
-    search: Search;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -107,7 +106,6 @@ export interface Config {
     'latest-models': LatestModelsSelect<false> | LatestModelsSelect<true>;
     'compliance-deadlines': ComplianceDeadlinesSelect<false> | ComplianceDeadlinesSelect<true>;
     'social-posts': SocialPostsSelect<false> | SocialPostsSelect<true>;
-    search: SearchSelect<false> | SearchSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -203,24 +201,24 @@ export interface User {
  */
 export interface Media {
   id: number;
-  /**
-   * Display name for this asset — e.g. "Hero background – Healthcare landing"
-   */
+  /** Display name for this asset */
   title?: string | null;
   /**
-   * Descriptive alt text for accessibility and SEO
+   * Descriptive alt text for accessibility
    */
   alt: string;
+  /** Who created this asset */
+  creator?: string | null;
+  /** Auto-detected file format on upload */
+  formatNote?: ('raster' | 'vector-svg') | null;
+  /** Check when this asset is actively used on a live page */
+  inUse?: boolean | null;
   /**
    * Caption for display below images
    */
   caption?: string | null;
   /**
-   * Who created this asset — e.g. "Viz pipeline", "Mara", "Hector", "Stock"
-   */
-  creator?: string | null;
-  /**
-   * Third-party photographer or source attribution (if applicable)
+   * Photographer or source attribution
    */
   credit?: string | null;
   /**
@@ -232,15 +230,7 @@ export interface Media {
    */
   fileType?: ('image' | 'video' | 'audio' | 'document' | 'pdf' | 'other') | null;
   /**
-   * Auto-detected on upload. Use vector/SVG for icons, logos, illustrations.
-   */
-  formatNote?: ('raster' | 'vector-svg') | null;
-  /**
-   * Check when this asset is actively used on a live page
-   */
-  inUse?: boolean | null;
-  /**
-   * Keywords for SEO and filtering
+   * Tag for filtering and organization
    */
   tags?: (number | Tag)[] | null;
   license?: ('owned' | 'licensed' | 'creative-commons' | 'public-domain') | null;
@@ -250,7 +240,7 @@ export interface Media {
   expirationDate?: string | null;
   accessLevel?: ('public' | 'internal' | 'restricted') | null;
   /**
-   * Payload user who uploaded this asset
+   * Auto-set to the creating user
    */
   createdBy?: (number | null) | User;
   updatedAt: string;
@@ -499,7 +489,6 @@ export interface Page {
         ctaText?: string | null;
         ctaLink?: string | null;
         background?: ('navy' | 'white') | null;
-        heroImage?: (number | null) | Media;
         id?: string | null;
         blockName?: string | null;
         blockType: 'hero-block';
@@ -906,26 +895,6 @@ export interface SocialPost {
   createdAt: string;
 }
 /**
- * This is a collection of automatically created search results. These results are used by the global site search and will be updated automatically as documents in the CMS are created or updated.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "search".
- */
-export interface Search {
-  id: number;
-  title?: string | null;
-  priority?: number | null;
-  doc: {
-    relationTo: 'blog-posts';
-    value: number | BlogPost;
-  };
-  excerpt?: string | null;
-  tagsText?: string | null;
-  bodyText?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1012,10 +981,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'social-posts';
         value: number | SocialPost;
-      } | null)
-    | ({
-        relationTo: 'search';
-        value: number | Search;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1093,15 +1058,11 @@ export interface UsersSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
-  title?: T;
   alt?: T;
   caption?: T;
-  creator?: T;
   credit?: T;
   folder?: T;
   fileType?: T;
-  formatNote?: T;
-  inUse?: T;
   tags?: T;
   license?: T;
   expirationDate?: T;
@@ -1294,7 +1255,6 @@ export interface PagesSelect<T extends boolean = true> {
               ctaText?: T;
               ctaLink?: T;
               background?: T;
-              heroImage?: T;
               id?: T;
               blockName?: T;
             };
@@ -1471,20 +1431,6 @@ export interface SocialPostsSelect<T extends boolean = true> {
   postText?: T;
   image?: T;
   platformNotified?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "search_select".
- */
-export interface SearchSelect<T extends boolean = true> {
-  title?: T;
-  priority?: T;
-  doc?: T;
-  excerpt?: T;
-  tagsText?: T;
-  bodyText?: T;
   updatedAt?: T;
   createdAt?: T;
 }
