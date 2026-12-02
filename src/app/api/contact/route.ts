@@ -11,6 +11,12 @@ const HTML_ESCAPES: Record<string, string> = {
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char])
 
+const deliveryFailed = () =>
+  NextResponse.json(
+    { message: "We couldn't send your message. Please try again, or email us at contact@agents.develom.com." },
+    { status: 503 },
+  )
+
 export async function POST(req: NextRequest) {
   let body: Record<string, unknown>
   try {
@@ -63,61 +69,62 @@ export async function POST(req: NextRequest) {
   const fromEmail = process.env.EMAIL_FROM ?? smtpUser ?? 'contact@develom.com'
 
   if (!smtpHost || !smtpUser || !smtpPass) {
-    console.warn('[contact-form] SMTP is not configured; submission was not delivered')
-  } else {
-    try {
-      const transporter = nodemailer.createTransport({
-        host: smtpHost,
-        port: smtpPort,
-        secure: smtpPort === 465,
-        auth: { user: smtpUser, pass: smtpPass },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } as any)
+    console.error('[contact-form] SMTP is not configured; submission was not delivered')
+    return deliveryFailed()
+  }
 
-      const internalText = [
-        `Name: ${trimmed.name}`,
-        `Email: ${trimmed.email}`,
-        trimmed.company ? `Company: ${trimmed.company}` : null,
-        trimmed.service ? `Service: ${trimmed.service}` : null,
-        '',
-        `Message:\n${trimmed.message}`,
-        '',
-        `Submitted: ${trimmed.submittedAt}`,
-      ]
-        .filter((l) => l !== null)
-        .join('\n')
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: { user: smtpUser, pass: smtpPass },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any)
 
-      await transporter.sendMail({
-        from: `Develom Contact <${fromEmail}>`,
-        to: toEmail,
-        replyTo: trimmed.email,
-        subject: `New contact: ${trimmed.name}${trimmed.company ? ` — ${trimmed.company}` : ''}`,
-        text: internalText,
-        html: `
-          <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#1a1a2e">
-            <div style="background:#0a0f2e;padding:24px 32px;border-radius:8px 8px 0 0">
-              <p style="color:#f59e0b;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;margin:0 0 8px">New Contact Form Submission</p>
-              <h1 style="color:#fff;font-size:22px;margin:0">${html.name}${trimmed.company ? ` &mdash; ${html.company}` : ''}</h1>
+    const internalText = [
+      `Name: ${trimmed.name}`,
+      `Email: ${trimmed.email}`,
+      trimmed.company ? `Company: ${trimmed.company}` : null,
+      trimmed.service ? `Service: ${trimmed.service}` : null,
+      '',
+      `Message:\n${trimmed.message}`,
+      '',
+      `Submitted: ${trimmed.submittedAt}`,
+    ]
+      .filter((l) => l !== null)
+      .join('\n')
+
+    await transporter.sendMail({
+      from: `Develom Contact <${fromEmail}>`,
+      to: toEmail,
+      replyTo: trimmed.email,
+      subject: `New contact: ${trimmed.name}${trimmed.company ? ` — ${trimmed.company}` : ''}`,
+      text: internalText,
+      html: `
+        <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#1a1a2e">
+          <div style="background:#0a0f2e;padding:24px 32px;border-radius:8px 8px 0 0">
+            <p style="color:#f59e0b;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;margin:0 0 8px">New Contact Form Submission</p>
+            <h1 style="color:#fff;font-size:22px;margin:0">${html.name}${trimmed.company ? ` &mdash; ${html.company}` : ''}</h1>
+          </div>
+          <div style="background:#f8f9ff;padding:24px 32px;border-radius:0 0 8px 8px;border:1px solid #e5e7eb;border-top:none">
+            <table style="width:100%;border-collapse:collapse">
+              <tr><td style="padding:8px 0;color:#6b7280;width:100px;vertical-align:top">Name</td><td style="padding:8px 0;font-weight:600">${html.name}</td></tr>
+              <tr><td style="padding:8px 0;color:#6b7280;vertical-align:top">Email</td><td style="padding:8px 0"><a href="mailto:${html.mailto}" style="color:#0a0f2e">${html.email}</a></td></tr>
+              ${trimmed.company ? `<tr><td style="padding:8px 0;color:#6b7280;vertical-align:top">Company</td><td style="padding:8px 0">${html.company}</td></tr>` : ''}
+              ${trimmed.service ? `<tr><td style="padding:8px 0;color:#6b7280;vertical-align:top">Service</td><td style="padding:8px 0">${html.service}</td></tr>` : ''}
+              <tr><td style="padding:8px 0;color:#6b7280;vertical-align:top">Message</td><td style="padding:8px 0;white-space:pre-wrap">${html.message}</td></tr>
+              <tr><td style="padding:8px 0;color:#6b7280;vertical-align:top">Submitted</td><td style="padding:8px 0;color:#9ca3af;font-size:13px">${trimmed.submittedAt}</td></tr>
+            </table>
+            <div style="margin-top:20px">
+              <a href="mailto:${html.mailto}?subject=Re: Your inquiry to Develom" style="display:inline-block;background:#0a0f2e;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:14px">Reply to ${html.name}</a>
             </div>
-            <div style="background:#f8f9ff;padding:24px 32px;border-radius:0 0 8px 8px;border:1px solid #e5e7eb;border-top:none">
-              <table style="width:100%;border-collapse:collapse">
-                <tr><td style="padding:8px 0;color:#6b7280;width:100px;vertical-align:top">Name</td><td style="padding:8px 0;font-weight:600">${html.name}</td></tr>
-                <tr><td style="padding:8px 0;color:#6b7280;vertical-align:top">Email</td><td style="padding:8px 0"><a href="mailto:${html.mailto}" style="color:#0a0f2e">${html.email}</a></td></tr>
-                ${trimmed.company ? `<tr><td style="padding:8px 0;color:#6b7280;vertical-align:top">Company</td><td style="padding:8px 0">${html.company}</td></tr>` : ''}
-                ${trimmed.service ? `<tr><td style="padding:8px 0;color:#6b7280;vertical-align:top">Service</td><td style="padding:8px 0">${html.service}</td></tr>` : ''}
-                <tr><td style="padding:8px 0;color:#6b7280;vertical-align:top">Message</td><td style="padding:8px 0;white-space:pre-wrap">${html.message}</td></tr>
-                <tr><td style="padding:8px 0;color:#6b7280;vertical-align:top">Submitted</td><td style="padding:8px 0;color:#9ca3af;font-size:13px">${trimmed.submittedAt}</td></tr>
-              </table>
-              <div style="margin-top:20px">
-                <a href="mailto:${html.mailto}?subject=Re: Your inquiry to Develom" style="display:inline-block;background:#0a0f2e;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:14px">Reply to ${html.name}</a>
-              </div>
-            </div>
-          </div>`,
-      })
-    } catch (err) {
-      console.error('[contact-form] SMTP error', err)
-      // Still return 200 — submission accepted even if email delivery fails
-    }
+          </div>
+        </div>`,
+    })
+  } catch (err) {
+    console.error('[contact-form] SMTP error', err)
+    return deliveryFailed()
   }
 
   return NextResponse.json({ ok: true }, { status: 200 })

@@ -37,6 +37,7 @@ describe('POST /api/contact', () => {
     vi.stubEnv('SMTP_PASS', 'pass')
     vi.stubEnv('CONTACT_TO_EMAIL', 'team@develom.test')
     log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   afterEach(() => {
@@ -73,5 +74,24 @@ describe('POST /api/contact', () => {
     expect(logged).not.toContain(attack.email)
     expect(logged).not.toContain('Mallory')
     expect(logged).not.toContain('steal()')
+  })
+
+  it('returns 503 with a fallback address when SMTP is not configured', async () => {
+    vi.stubEnv('SMTP_HOST', '')
+
+    const res = await submit(attack)
+
+    expect(res.status).toBe(503)
+    expect((await res.json()).message).toContain('contact@agents.develom.com')
+    expect(sendMail).not.toHaveBeenCalled()
+  })
+
+  it('returns 503 with a fallback address when sending fails', async () => {
+    sendMail.mockRejectedValueOnce(new Error('SMTP connection refused'))
+
+    const res = await submit(attack)
+
+    expect(res.status).toBe(503)
+    expect((await res.json()).message).toContain('contact@agents.develom.com')
   })
 })
