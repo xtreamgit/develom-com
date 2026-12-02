@@ -2,10 +2,10 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 const adminUsers = [
-  { name: 'Hector DeJesus', email: 'hector@develom.com', password: 'Develom@2026!', role: 'admin' as const },
-  { name: 'Robert Hughes', email: 'robert@develom.com', password: 'Develom@2026!', role: 'admin' as const },
-  { name: 'Mila Hughes', email: 'mila@develom.com', password: 'Develom@2026!', role: 'admin' as const },
-  { name: 'Neyda DeJesus', email: 'neyda@develom.com', password: 'Develom@2026!', role: 'admin' as const },
+  { name: 'Hector DeJesus', email: 'hector@develom.com', role: 'admin' as const },
+  { name: 'Robert Hughes', email: 'robert@develom.com', role: 'admin' as const },
+  { name: 'Mila Hughes', email: 'mila@develom.com', role: 'admin' as const },
+  { name: 'Neyda DeJesus', email: 'neyda@develom.com', role: 'admin' as const },
 ]
 
 // Pillar tag names → seeded by tags.seed.ts; resolved here by slug lookup
@@ -46,8 +46,12 @@ async function seed() {
   const payload = await getPayload({ config })
 
   // ── Admin users ─────────────────────────────────────────────────────────
+  const adminPassword = process.env.SEED_USER_PASSWORD
+  if (!adminPassword) {
+    console.warn('Skipping admin users: set SEED_USER_PASSWORD to seed them.')
+  }
   console.log('Seeding admin users...')
-  for (const user of adminUsers) {
+  for (const user of adminPassword ? adminUsers : []) {
     try {
       const existing = await payload.find({
         collection: 'users',
@@ -55,7 +59,7 @@ async function seed() {
         limit: 1,
       })
       if (existing.docs.length === 0) {
-        await payload.create({ collection: 'users', data: user })
+        await payload.create({ collection: 'users', data: { ...user, password: adminPassword } })
         console.log(`  Created user: ${user.email}`)
       } else {
         console.log(`  User already exists: ${user.email}`)
