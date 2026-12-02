@@ -10,6 +10,7 @@ import * as migration_20260611_170134 from './20260611_170134';
 import * as migration_20260613_200000_media_fields from './20260613_200000_media_fields';
 import * as migration_20260613_220000_hero_block_image from './20260613_220000_hero_block_image';
 import * as migration_20261023_000000_search_collection from './20261023_000000_search_collection';
+import * as migration_20261202_000000_reset_password_requested_at from './20261202_000000_reset_password_requested_at';
 
 export const migrations = [
   {
@@ -71,5 +72,10 @@ export const migrations = [
     up: migration_20261023_000000_search_collection.up,
     down: migration_20261023_000000_search_collection.down,
     name: '20261023_000000_search_collection',
+  },
+  {
+    up: migration_20261202_000000_reset_password_requested_at.up,
+    down: migration_20261202_000000_reset_password_requested_at.down,
+    name: '20261202_000000_reset_password_requested_at',
   },
 ];
