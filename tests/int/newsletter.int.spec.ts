@@ -57,4 +57,11 @@ describe('POST /api/newsletter', () => {
     expect(res.status).toBe(422)
     expect(await res.json()).toEqual({ message: 'Please enter a valid email address.' })
   })
+
+  it('rejects an email that Payload considers invalid', async () => {
+    const res = await subscribe({ email: 'alex..lee@example.com' })
+
+    expect(res.status).toBe(422)
+    expect(await res.json()).toEqual({ message: 'Please enter a valid email address.' })
+  })
 })

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getPayload } from 'payload'
+import { getPayload, ValidationError } from 'payload'
 import configPromise from '@payload-config'
 
 const NEWSLETTER_SOURCE = 'blog-newsletter'
@@ -35,6 +35,9 @@ export async function POST(req: NextRequest) {
       })
     }
   } catch (err) {
+    if (err instanceof ValidationError) {
+      return NextResponse.json({ message: 'Please enter a valid email address.' }, { status: 422 })
+    }
     console.error('[newsletter] DB error', err)
     return NextResponse.json(
       { message: 'Something went wrong. Please try again.' },
