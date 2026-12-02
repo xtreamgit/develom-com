@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
   const html = {
     name: escapeHtml(trimmed.name),
     email: escapeHtml(trimmed.email),
-    mailto: encodeURIComponent(trimmed.email),
+    mailto: trimmed.email.split('@').map(encodeURIComponent).join('@'),
     company: escapeHtml(trimmed.company),
     service: escapeHtml(trimmed.service),
     message: escapeHtml(trimmed.message),

@@ -55,6 +55,7 @@ describe('POST /api/contact', () => {
     expect(html).not.toContain('<b>AI</b>')
     expect(html).toContain('&lt;script&gt;steal()&lt;/script&gt;')
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt; Mallory')
+    expect(html).toContain('href="mailto:victim@example.com"')
   })
 
   it('only emails the team, never the visitor-supplied address', async () => {
