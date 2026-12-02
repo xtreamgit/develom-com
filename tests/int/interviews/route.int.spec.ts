@@ -103,6 +103,40 @@ describe('POST /api/interviews', () => {
     expect(mocks.messagesCreate).not.toHaveBeenCalled()
   })
 
+  it('rejects oversized streamed bodies that omit Content-Length', async () => {
+    const { POST } = await loadRoute()
+    const chunk = new TextEncoder().encode('x'.repeat(4096))
+    let sent = 0
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent++ < 64) controller.enqueue(chunk)
+        else controller.close()
+      },
+    })
+    const req = new NextRequest('http://localhost/api/interviews', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: stream,
+      duplex: 'half',
+    } as ConstructorParameters<typeof NextRequest>[1])
+
+    expect(req.headers.get('content-length')).toBeNull()
+    const res = await POST(req)
+
+    expect(res.status).toBe(413)
+    expect(sent).toBeLessThan(64)
+    expect(mocks.messagesCreate).not.toHaveBeenCalled()
+  })
+
+  it('does not call Claude when the interview cannot be recorded', async () => {
+    mocks.payloadCreate.mockRejectedValue(new Error('ValidationError: email'))
+    const { POST } = await loadRoute()
+    const res = await POST(request(validBody))
+
+    expect(res.status).toBe(500)
+    expect(mocks.messagesCreate).not.toHaveBeenCalled()
+  })
+
   it('rejects overlong answers instead of forwarding them to Claude', async () => {
     const { POST } = await loadRoute()
     const res = await POST(

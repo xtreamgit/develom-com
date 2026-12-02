@@ -111,6 +111,25 @@ function getClientIp(req: NextRequest): string {
   return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
 }
 
+async function readBodyWithLimit(req: NextRequest, maxBytes: number): Promise<string | null> {
+  if (!req.body) return ''
+
+  const reader = req.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > maxBytes) {
+      await reader.cancel()
+      return null
+    }
+    chunks.push(value)
+  }
+  return Buffer.concat(chunks).toString('utf8')
+}
+
 function payloadTooLarge() {
   return NextResponse.json({ message: 'Request is too large.' }, { status: 413 })
 }
@@ -154,8 +173,8 @@ export async function POST(req: NextRequest) {
 
   let body: unknown
   try {
-    const raw = await req.text()
-    if (Buffer.byteLength(raw) > MAX_BODY_BYTES) return payloadTooLarge()
+    const raw = await readBodyWithLimit(req, MAX_BODY_BYTES)
+    if (raw === null) return payloadTooLarge()
     body = JSON.parse(raw)
   } catch {
     return NextResponse.json({ message: 'Invalid request body.' }, { status: 400 })
@@ -235,7 +254,7 @@ export async function POST(req: NextRequest) {
     company: typeof company === 'string' && company.trim() ? company.trim() : undefined,
   }
 
-  let recordId: string | number | undefined
+  let recordId: string | number
   try {
     const record = await payload.create({
       collection: 'interviews',
@@ -249,14 +268,18 @@ export async function POST(req: NextRequest) {
     recordId = record.id
   } catch (err) {
     console.error('[interviews] DB insert error', err)
+    return NextResponse.json(
+      { message: 'We could not generate your recommendations right now. Please try again.' },
+      { status: 500 },
+    )
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) {
     console.error('[interviews] ANTHROPIC_API_KEY not set')
-    if (recordId !== undefined) {
-      await payload.update({ collection: 'interviews', id: recordId, data: { status: 'failed' } }).catch(() => {})
-    }
+    await payload
+      .update({ collection: 'interviews', id: recordId, data: { status: 'failed' } })
+      .catch(() => {})
     return NextResponse.json(
       { message: 'Recommendation service unavailable. We will email your results shortly.' },
       { status: 503 },
@@ -283,18 +306,20 @@ export async function POST(req: NextRequest) {
     const jsonStr = raw.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '')
     const recommendation = JSON.parse(jsonStr)
 
-    if (recordId !== undefined) {
-      await payload
-        .update({ collection: 'interviews', id: recordId, data: { recommendation, status: 'generated' } })
-        .catch((err) => console.error('[interviews] DB update error', err))
-    }
+    await payload
+      .update({
+        collection: 'interviews',
+        id: recordId,
+        data: { recommendation, status: 'generated' },
+      })
+      .catch((err) => console.error('[interviews] DB update error', err))
 
     return NextResponse.json({ ok: true, recommendation }, { status: 200 })
   } catch (err) {
     console.error('[interviews] Claude error', err)
-    if (recordId !== undefined) {
-      await payload.update({ collection: 'interviews', id: recordId, data: { status: 'failed' } }).catch(() => {})
-    }
+    await payload
+      .update({ collection: 'interviews', id: recordId, data: { status: 'failed' } })
+      .catch(() => {})
     return NextResponse.json(
       { message: 'We could not generate your recommendations right now. Please try again.' },
       { status: 500 },
