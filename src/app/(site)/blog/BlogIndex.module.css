@@ -2,6 +2,7 @@
 
 /* ── Subscribe bar ── */
 .subscribeBar {
+  margin-top: 66px; /* clear the fixed site nav */
   background: #0D3268;
   border-bottom: 1px solid rgba(255,255,255,0.07);
 }
@@ -66,6 +67,18 @@
   transition: opacity 0.15s;
 }
 .subscribeBarBtn:hover { opacity: 0.9; }
+.subscribeBarBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+.subscribeBarStatus {
+  font-size: 13px;
+  font-weight: 600;
+  color: #18B8C7;
+  flex-shrink: 0;
+}
+.subscribeBarError {
+  font-size: 12px;
+  color: #FCA5A5;
+  white-space: nowrap;
+}
 
 /* ── Page shell ── */
 .pageShell {
@@ -530,6 +543,18 @@
   transition: opacity 0.15s;
 }
 .newsletterBtn:hover { opacity: 0.88; }
+.newsletterBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+.newsletterStatus {
+  font-size: 15px;
+  font-weight: 600;
+  color: #18B8C7;
+  flex-shrink: 0;
+}
+.newsletterError {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: #FCA5A5;
+}
 
 /* ── Responsive — tablet ── */
 @media (max-width: 1024px) {
@@ -564,6 +589,7 @@
   }
 
   /* Subscribe bar — stack vertically */
+  .subscribeBar { margin-top: 61px; }
   .subscribeBarInner {
     flex-direction: column;
     height: auto;
@@ -574,6 +600,8 @@
   .subscribeBarText { white-space: normal; }
   .subscribeBarForm { width: 100%; }
   .subscribeBarInput { flex: 1; width: auto; min-width: 0; }
+  .subscribeBarForm { flex-wrap: wrap; }
+  .subscribeBarError { flex-basis: 100%; white-space: normal; }
 
   /* Newsletter block — contain and stack */
   .newsletterBlock {
