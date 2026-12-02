@@ -15,9 +15,11 @@ describe('Interviews collection access', () => {
     expect(create({ req: { user: { id: 1 } } as unknown as PayloadRequest })).toBe(true)
   })
 
-  it('accepts the work emails the interview form accepts, including punycode TLDs', () => {
+  it('accepts valid work emails, including punycode TLDs, and rejects malformed ones', () => {
     expect(validateEmail('jane@example.com')).toBe(true)
     expect(validateEmail('jane@example.xn--p1ai')).toBe(true)
     expect(validateEmail('not-an-email')).toBe('Please enter a valid email address.')
+    expect(validateEmail('jane@example..com')).toBe('Please enter a valid email address.')
+    expect(validateEmail('jane@example.c')).toBe('Please enter a valid email address.')
   })
 })
