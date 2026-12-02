@@ -10,7 +10,8 @@ import * as migration_20260611_170134 from './20260611_170134';
 import * as migration_20260613_200000_media_fields from './20260613_200000_media_fields';
 import * as migration_20260613_220000_hero_block_image from './20260613_220000_hero_block_image';
 import * as migration_20261023_000000_search_collection from './20261023_000000_search_collection';
-import * as migration_20261202_000000_leads_name_optional from './20261202_000000_leads_name_optional';
+import * as migration_20261202_000000_reset_password_requested_at from './20261202_000000_reset_password_requested_at';
+import * as migration_20261202_010000_leads_name_optional from './20261202_010000_leads_name_optional';
 
 export const migrations = [
   {
@@ -74,8 +75,13 @@ export const migrations = [
     name: '20261023_000000_search_collection',
   },
   {
-    up: migration_20261202_000000_leads_name_optional.up,
-    down: migration_20261202_000000_leads_name_optional.down,
-    name: '20261202_000000_leads_name_optional',
+    up: migration_20261202_000000_reset_password_requested_at.up,
+    down: migration_20261202_000000_reset_password_requested_at.down,
+    name: '20261202_000000_reset_password_requested_at',
+  },
+  {
+    up: migration_20261202_010000_leads_name_optional.up,
+    down: migration_20261202_010000_leads_name_optional.down,
+    name: '20261202_010000_leads_name_optional',
   },
 ];

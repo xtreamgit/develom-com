@@ -2,6 +2,7 @@ import { vercelPostgresAdapter } from '@payloadcms/db-vercel-postgres'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
+import nodemailer from 'nodemailer'
 import { searchPlugin } from '@payloadcms/plugin-search'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -81,20 +82,24 @@ export default buildConfig({
   email: nodemailerAdapter({
     defaultFromAddress: process.env.EMAIL_FROM || 'noreply@develom.com',
     defaultFromName: 'Develom',
-    transportOptions: process.env.SMTP_HOST
+    ...(process.env.SMTP_HOST
       ? {
-          host: process.env.SMTP_HOST,
-          port: Number(process.env.SMTP_PORT) || 587,
-          auth: {
-            user: process.env.SMTP_USER,
-            pass: process.env.SMTP_PASS,
+          transportOptions: {
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT) || 587,
+            auth: {
+              user: process.env.SMTP_USER,
+              pass: process.env.SMTP_PASS,
+            },
           },
         }
       : {
-          streamTransport: true,
-          newline: 'unix',
-          buffer: true,
-        },
+          transport: nodemailer.createTransport({
+            streamTransport: true,
+            newline: 'unix',
+            buffer: true,
+          }),
+        }),
   }),
   sharp,
   plugins: [
