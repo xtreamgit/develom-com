@@ -6,11 +6,8 @@ const FALLBACK_NAV = [
   { label: 'Use Cases', link: '/use-cases', children: [] },
   {
     label: 'Industries',
-    link: '/industries',
-    children: [
-      { label: 'Non-Profit', link: '/industries/non-profit' },
-      { label: 'Oil & Gas', link: '/industries/oil-gas' },
-    ],
+    link: '/industries/oil-gas',
+    children: [{ label: 'Oil & Gas', link: '/industries/oil-gas' }],
   },
   {
     label: 'Resources',
