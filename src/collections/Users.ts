@@ -5,7 +5,8 @@ export const Users: CollectionConfig = {
   slug: 'users',
   auth: {
     useAPIKey: true,
-    maxLoginAttempts: 0,
+    maxLoginAttempts: 5,
+    lockTime: 10 * 60 * 1000,
   },
   admin: {
     useAsTitle: 'name',
