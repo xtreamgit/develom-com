@@ -57,7 +57,7 @@ export default function SubscribeForm({
   }
 
   return (
-    <form className={formClassName} onSubmit={handleSubmit}>
+    <form className={formClassName} method="post" onSubmit={handleSubmit}>
       <input
         className={inputClassName}
         type="email"
