@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getPayload } from 'payload'
+import { Forbidden, getPayload } from 'payload'
 import configPromise from '@payload-config'
 import nodemailer from 'nodemailer'
 
@@ -76,6 +76,8 @@ export async function POST(
       collection: 'social-posts',
       id,
       depth: 0,
+      user,
+      overrideAccess: false,
     })) as unknown as Record<string, unknown>
   } catch {
     return NextResponse.json({ error: 'Post not found' }, { status: 404 })
@@ -87,14 +89,23 @@ export async function POST(
 
   const now = new Date().toISOString()
 
-  await payload.update({
-    collection: 'social-posts',
-    id,
-    data: {
-      status: 'approved',
-      notifiedAt: now,
-    },
-  })
+  try {
+    await payload.update({
+      collection: 'social-posts',
+      id,
+      data: {
+        status: 'approved',
+        notifiedAt: now,
+      },
+      user,
+      overrideAccess: false,
+    })
+  } catch (err) {
+    if (err instanceof Forbidden) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+    throw err
+  }
 
   const smtpHost = process.env.SMTP_HOST
   const smtpPort = parseInt(process.env.SMTP_PORT ?? '465', 10)
