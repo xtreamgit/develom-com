@@ -300,7 +300,7 @@ export default function UseCasesPage() {
               </svg>
             </Link>
             <Link
-              href="/industries"
+              href="/industries/oil-gas"
               className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-7 py-3.5 text-[15px] font-semibold text-white/80 transition-colors hover:border-white/40 hover:text-white"
             >
               Browse by industry
