@@ -157,38 +157,6 @@ export default async function BlogPage({ searchParams }: PageProps) {
 
           <div className={styles.sidebarDivider} />
 
-          {/* Podcasts */}
-          <Link className={styles.sidebarPodcasts} href="/podcasts">
-            <div className={styles.sidebarPodcastsIcon}>
-              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
-                <circle cx="6.5" cy="6.5" r="5.5" stroke="white" strokeWidth="1.2" />
-                <path d="M5 4.5l4 2-4 2V4.5z" fill="white" />
-              </svg>
-            </div>
-            <div className={styles.sidebarPodcastsText}>
-              <span className={styles.sidebarPodcastsLabel}>Podcasts</span>
-              <span className={styles.sidebarPodcastsSub}>Episodes &amp; conversations</span>
-            </div>
-            <svg
-              className={styles.sidebarPodcastsArrow}
-              width="13"
-              height="13"
-              viewBox="0 0 13 13"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M4.5 2.5l4 4-4 4"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Link>
-
-          <div className={styles.sidebarDivider} />
-
           {/* Search */}
           <form action="/blog" method="GET" className={styles.sidebarSearch}>
             {activeCategory && (
