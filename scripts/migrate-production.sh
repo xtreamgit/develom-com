@@ -8,6 +8,8 @@ if [ "${VERCEL_ENV:-}" != "production" ]; then
   exit 0
 fi
 
-# The production DB carries a dev-push marker, so Payload asks to confirm every
-# migrate; auto-accept until that marker is cleared.
+# A dev-push marker (batch -1) in payload_migrations makes Payload ask for
+# confirmation, and with no answer it exits 0 without migrating. The
+# 20261205_000000_clear_dev_push_marker migration removes the marker; keep
+# answering yes so one that reappears can never silently skip migrations.
 yes | cross-env NODE_ENV=production NODE_OPTIONS=--no-deprecation payload migrate
