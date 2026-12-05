@@ -1,6 +1,9 @@
 import { NextRequest } from 'next/server'
+import { createRateLimiter, getClientIp } from '@/lib/rateLimit'
 
 export const runtime = 'edge'
+
+const checkClientRateLimit = createRateLimiter({ limit: 20, windowMs: 10 * 60 * 1000 })
 
 interface Message {
   role: 'user' | 'assistant'
@@ -8,6 +11,20 @@ interface Message {
 }
 
 export async function POST(req: NextRequest) {
+  const clientLimit = checkClientRateLimit(getClientIp(req))
+  if (!clientLimit.allowed) {
+    return new Response(
+      JSON.stringify({ error: 'Too many requests. Please try again in a few minutes.' }),
+      {
+        status: 429,
+        headers: {
+          'Content-Type': 'application/json',
+          'Retry-After': String(clientLimit.retryAfterSeconds),
+        },
+      },
+    )
+  }
+
   const cloudRunUrl = process.env.VELOM_CLOUD_RUN_URL
   const secret = process.env.VELOM_API_SECRET
 
