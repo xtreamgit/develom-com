@@ -82,6 +82,8 @@ export default buildConfig({
   email: nodemailerAdapter({
     defaultFromAddress: process.env.EMAIL_FROM || 'noreply@develom.com',
     defaultFromName: 'Develom',
+    // Avoid an SMTP login on every cold start; send errors still surface when mail is sent.
+    skipVerify: true,
     ...(process.env.SMTP_HOST
       ? {
           transportOptions: {
