@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import nodemailer from 'nodemailer'
+import { createRateLimiter, getClientIp } from '@/lib/rateLimit'
+
+const checkClientRateLimit = createRateLimiter({ limit: 5, windowMs: 10 * 60 * 1000 })
 
 const HTML_ESCAPES: Record<string, string> = {
   '&': '&amp;',
@@ -18,6 +21,14 @@ const deliveryFailed = () =>
   )
 
 export async function POST(req: NextRequest) {
+  const clientLimit = checkClientRateLimit(getClientIp(req))
+  if (!clientLimit.allowed) {
+    return NextResponse.json(
+      { message: 'Too many submissions. Please try again in a few minutes.' },
+      { status: 429, headers: { 'Retry-After': String(clientLimit.retryAfterSeconds) } },
+    )
+  }
+
   let body: Record<string, unknown>
   try {
     body = await req.json()

@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayload, ValidationError } from 'payload'
 import configPromise from '@payload-config'
+import { createRateLimiter, getClientIp } from '@/lib/rateLimit'
 
 const NEWSLETTER_SOURCE = 'blog-newsletter'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+const checkClientRateLimit = createRateLimiter({ limit: 10, windowMs: 10 * 60 * 1000 })
+
 export async function POST(req: NextRequest) {
+  const clientLimit = checkClientRateLimit(getClientIp(req))
+  if (!clientLimit.allowed) {
+    return NextResponse.json(
+      { message: 'Too many requests. Please try again in a few minutes.' },
+      { status: 429, headers: { 'Retry-After': String(clientLimit.retryAfterSeconds) } },
+    )
+  }
+
   let body: unknown
   try {
     body = await req.json()

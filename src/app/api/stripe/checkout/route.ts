@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
+import { createRateLimiter, getClientIp } from '@/lib/rateLimit'
 
 export const dynamic = 'force-dynamic'
+
+const checkClientRateLimit = createRateLimiter({ limit: 10, windowMs: 10 * 60 * 1000 })
 
 const PRICES: Record<string, Record<string, string>> = {
   starter: {
@@ -19,6 +22,14 @@ const PRICES: Record<string, Record<string, string>> = {
 }
 
 export async function POST(req: NextRequest) {
+  const clientLimit = checkClientRateLimit(getClientIp(req))
+  if (!clientLimit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many requests. Please try again in a few minutes.' },
+      { status: 429, headers: { 'Retry-After': String(clientLimit.retryAfterSeconds) } },
+    )
+  }
+
   if (!process.env.STRIPE_SECRET_KEY) {
     return NextResponse.json({ error: 'Stripe not configured' }, { status: 503 })
   }
@@ -34,14 +45,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid plan or billing period' }, { status: 400 })
   }
 
-  const origin = req.headers.get('origin') ?? 'https://develom.com'
+  const serverUrl = (process.env.NEXT_PUBLIC_SERVER_URL || 'https://develom.com').replace(
+    /\/+$/,
+    '',
+  )
 
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
     line_items: [{ price: priceId, quantity: 1 }],
     customer_email: email || undefined,
-    success_url: `${origin}/portal/dashboard?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/pricing`,
+    success_url: `${serverUrl}/portal/dashboard?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${serverUrl}/pricing`,
     subscription_data: {
       trial_period_days: 14,
       metadata: { plan, billing },
