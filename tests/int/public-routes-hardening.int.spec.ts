@@ -63,6 +63,33 @@ describe('Public API routes hardening', () => {
     expect(fs.existsSync(routePath)).toBe(false)
   })
 
+  it('prefers trusted Vercel/proxy IP headers over caller-supplied x-forwarded-for', async () => {
+    const { getClientIp } = await import('@/lib/rateLimit')
+
+    expect(
+      getClientIp(
+        new NextRequest('http://localhost/api/contact', {
+          headers: {
+            'x-forwarded-for': '1.2.3.4, 203.0.113.9',
+            'x-real-ip': '203.0.113.9',
+            'x-vercel-forwarded-for': '203.0.113.10',
+          },
+        }),
+      ),
+    ).toBe('203.0.113.10')
+
+    expect(
+      getClientIp(
+        new NextRequest('http://localhost/api/contact', {
+          headers: {
+            'x-forwarded-for': '1.2.3.4, 203.0.113.9',
+            'x-real-ip': '203.0.113.9',
+          },
+        }),
+      ),
+    ).toBe('203.0.113.9')
+  })
+
   it('rate limits POST /api/contact per client IP', async () => {
     vi.stubEnv('SMTP_HOST', 'smtp.test')
     vi.stubEnv('SMTP_USER', 'user@develom.test')
