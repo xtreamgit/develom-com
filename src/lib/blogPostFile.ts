@@ -44,6 +44,10 @@ export function parseBlogPostFile(source: string): BlogPostFile {
   const missing = REQUIRED_FIELDS.filter((field) => !fields[field])
   if (missing.length > 0) throw new Error(`Missing frontmatter fields: ${missing.join(', ')}`)
 
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fields.slug)) {
+    throw new Error(`Invalid slug: "${fields.slug}" (use lowercase letters, digits and hyphens)`)
+  }
+
   if (Number.isNaN(Date.parse(fields.date))) throw new Error(`Invalid date: "${fields.date}"`)
 
   const tags = parseList(fields.tags)
