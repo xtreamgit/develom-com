@@ -43,6 +43,15 @@ describe('parseBlogPostFile', () => {
     ).toThrow('Invalid slug: "Hello World"')
   })
 
+  it('rejects dates that do not exist', () => {
+    expect(() => parseBlogPostFile(source.replace('2026-12-08', '2026-02-30'))).toThrow(
+      'Invalid date: "2026-02-30"',
+    )
+    expect(() => parseBlogPostFile(source.replace('2026-12-08', '2026-13-45'))).toThrow(
+      'Invalid date: "2026-13-45"',
+    )
+  })
+
   it('rejects files without frontmatter', () => {
     expect(() => parseBlogPostFile('# Just markdown')).toThrow('frontmatter')
   })

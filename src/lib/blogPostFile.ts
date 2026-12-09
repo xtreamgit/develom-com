@@ -48,7 +48,14 @@ export function parseBlogPostFile(source: string): BlogPostFile {
     throw new Error(`Invalid slug: "${fields.slug}" (use lowercase letters, digits and hyphens)`)
   }
 
-  if (Number.isNaN(Date.parse(fields.date))) throw new Error(`Invalid date: "${fields.date}"`)
+  const date = new Date(`${fields.date}T00:00:00.000Z`)
+  const isRealDate =
+    /^\d{4}-\d{2}-\d{2}$/.test(fields.date) &&
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === fields.date
+  if (!isRealDate) {
+    throw new Error(`Invalid date: "${fields.date}" (use a real YYYY-MM-DD date)`)
+  }
 
   const tags = parseList(fields.tags)
   if (tags.length === 0) throw new Error('At least one tag slug is required')
@@ -58,7 +65,7 @@ export function parseBlogPostFile(source: string): BlogPostFile {
   return {
     title: fields.title,
     slug: fields.slug,
-    date: new Date(fields.date).toISOString(),
+    date: date.toISOString(),
     excerpt: fields.excerpt,
     tags,
     category: fields.category || undefined,
