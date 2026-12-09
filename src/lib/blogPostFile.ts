@@ -1,0 +1,63 @@
+export interface BlogPostFile {
+  title: string
+  slug: string
+  date: string
+  excerpt: string
+  tags: string[]
+  category?: string
+  body: string
+}
+
+const REQUIRED_FIELDS = ['title', 'slug', 'date', 'excerpt', 'tags'] as const
+
+function unquote(value: string): string {
+  const match = value.match(/^(["'])(.*)\1$/)
+  return match ? match[2] : value
+}
+
+function parseList(value: string): string[] {
+  const inner = value.replace(/^\[|\]$/g, '')
+  return inner
+    .split(',')
+    .map((item) => unquote(item.trim()))
+    .filter(Boolean)
+}
+
+/**
+ * Parses a blog post written as Markdown with a simple `key: value` frontmatter block.
+ * `tags` is a list of tag slugs (`[automation, security]` or `automation, security`);
+ * `category` is a single category slug.
+ */
+export function parseBlogPostFile(source: string): BlogPostFile {
+  const match = source.replace(/^\uFEFF/, '').match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/)
+  if (!match) throw new Error('Blog post file must start with a --- frontmatter block')
+
+  const [, frontmatter, body] = match
+  const fields: Record<string, string> = {}
+  for (const line of frontmatter.split(/\r?\n/)) {
+    if (!line.trim() || line.trim().startsWith('#')) continue
+    const separator = line.indexOf(':')
+    if (separator === -1) throw new Error(`Invalid frontmatter line: "${line}"`)
+    fields[line.slice(0, separator).trim()] = unquote(line.slice(separator + 1).trim())
+  }
+
+  const missing = REQUIRED_FIELDS.filter((field) => !fields[field])
+  if (missing.length > 0) throw new Error(`Missing frontmatter fields: ${missing.join(', ')}`)
+
+  if (Number.isNaN(Date.parse(fields.date))) throw new Error(`Invalid date: "${fields.date}"`)
+
+  const tags = parseList(fields.tags)
+  if (tags.length === 0) throw new Error('At least one tag slug is required')
+
+  if (!body.trim()) throw new Error('Blog post body is empty')
+
+  return {
+    title: fields.title,
+    slug: fields.slug,
+    date: new Date(fields.date).toISOString(),
+    excerpt: fields.excerpt,
+    tags,
+    category: fields.category || undefined,
+    body: body.trim(),
+  }
+}
