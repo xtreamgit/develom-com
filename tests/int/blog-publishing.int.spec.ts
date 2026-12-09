@@ -52,6 +52,12 @@ describe('parseBlogPostFile', () => {
     )
   })
 
+  it('accepts any slug the CMS stores unchanged', () => {
+    expect(parseBlogPostFile(source.replace('slug: hello-world', 'slug: release_notes')).slug).toBe(
+      'release_notes',
+    )
+  })
+
   it('rejects files without frontmatter', () => {
     expect(() => parseBlogPostFile('# Just markdown')).toThrow('frontmatter')
   })

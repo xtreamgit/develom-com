@@ -1,3 +1,5 @@
+import { slugify } from './slugify'
+
 export interface BlogPostFile {
   title: string
   slug: string
@@ -44,8 +46,10 @@ export function parseBlogPostFile(source: string): BlogPostFile {
   const missing = REQUIRED_FIELDS.filter((field) => !fields[field])
   if (missing.length > 0) throw new Error(`Missing frontmatter fields: ${missing.join(', ')}`)
 
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fields.slug)) {
-    throw new Error(`Invalid slug: "${fields.slug}" (use lowercase letters, digits and hyphens)`)
+  if (slugify(fields.slug) !== fields.slug) {
+    throw new Error(
+      `Invalid slug: "${fields.slug}" (the CMS would save it as "${slugify(fields.slug)}")`,
+    )
   }
 
   const date = new Date(`${fields.date}T00:00:00.000Z`)

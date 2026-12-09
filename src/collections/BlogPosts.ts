@@ -2,16 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
 import { canCreate, isLoggedIn, canUpdate, canDelete } from '../access/roles'
 import { setCreatedBy } from '../hooks/setCreatedBy'
-
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/, '')
-}
+import { slugify } from '../lib/slugify'
 
 export const BlogPosts: CollectionConfig = {
   slug: 'blog-posts',
