@@ -82,7 +82,7 @@ export async function publishBlogPost(
     date: post.date,
     excerpt: post.excerpt,
     tags,
-    ...(category !== undefined && { category }),
+    category: category ?? null,
     body: post.body,
     _status: mode,
   }

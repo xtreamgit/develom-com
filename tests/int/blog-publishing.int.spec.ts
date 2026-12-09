@@ -128,6 +128,15 @@ describe('publishBlogPost', () => {
     expect(result.action).toBe('updated')
   })
 
+  it('clears the category when the file no longer has one', async () => {
+    const { calls, fetchImpl } = fakeCms([{ id: 5, slug: 'hello-world' }])
+    await publishBlogPost(
+      { ...post, category: undefined },
+      { baseUrl: 'http://cms.test', apiKey: 'key', mode: 'published', fetchImpl },
+    )
+    expect(calls.at(-1)!.body.category).toBeNull()
+  })
+
   it('writes nothing on a dry run', async () => {
     const { calls, fetchImpl } = fakeCms()
     await publishBlogPost(post, {
