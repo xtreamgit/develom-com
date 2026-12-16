@@ -93,12 +93,20 @@ export default async function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 md:flex-row">
-          <Link
-            href="/privacy-policy"
-            className="text-micro text-white/50 hover:text-white/80 transition-colors"
-          >
-            Privacy Policy
-          </Link>
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-3">
+            <Link
+              href="/privacy-policy"
+              className="text-micro text-white/50 hover:text-white/80 transition-colors"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              href="/trust"
+              className="text-micro text-white/70 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-signal"
+            >
+              Trust &amp; Security
+            </Link>
+          </div>
           {socialLinks.length > 0 && (
             <div className="flex gap-4">
               {socialLinks.map((social) => (
