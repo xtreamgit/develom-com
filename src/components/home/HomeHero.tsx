@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import WorkflowPreview from './WorkflowPreview'
 
 export default function HomeHero() {
   return (
@@ -6,8 +7,8 @@ export default function HomeHero() {
       <div className="mx-auto max-w-content">
         <div className="flex flex-col gap-12 lg:flex-row lg:items-center lg:gap-16">
           {/* Copy */}
-          <div className="flex-1 lg:max-w-[500px]">
-            <h1 className="text-hero text-[#0D1B2A]">
+          <div className="min-w-0 flex-1 lg:max-w-[500px]">
+            <h1 className="text-[40px] font-extrabold leading-[1.2] tracking-[-0.02em] text-[#0D1B2A] sm:text-hero">
               AI Agent Orchestration &amp; Governance
             </h1>
             <p className="mt-5 text-lg text-[#4A6585] max-w-narrow">
@@ -33,16 +34,8 @@ export default function HomeHero() {
             </div>
           </div>
 
-          {/* Hero dashboard — 16:9 (1280×720, request 2× from Eero before ship) */}
-          <div className="flex-1 lg:max-w-[560px]">
-            <div className="relative w-full rounded-xl overflow-hidden" style={{ paddingBottom: '56.25%' }}>
-              <img
-                src="/hero-dashboard.jpg"
-                alt=""
-                aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            </div>
+          <div className="min-w-0 flex-1 lg:max-w-[560px]">
+            <WorkflowPreview />
           </div>
         </div>
       </div>
