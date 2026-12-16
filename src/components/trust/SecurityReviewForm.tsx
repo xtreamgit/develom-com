@@ -75,7 +75,21 @@ export default function SecurityReviewForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} aria-label="Security review request" className="space-y-5">
+    <form
+      method="post"
+      onSubmit={handleSubmit}
+      aria-label="Security review request"
+      className="space-y-5"
+    >
+      <noscript>
+        <p className="text-[14px] leading-relaxed text-muted">
+          JavaScript is required to send this form. You can instead request a security review by{' '}
+          <a href="mailto:contact@agents.develom.com" className="text-brand-medium underline">
+            emailing Develom
+          </a>
+          .
+        </p>
+      </noscript>
       <p className="text-[13px] text-muted">Fields marked * are required.</p>
       <div>
         <label htmlFor="security-name" className="text-[14px] font-semibold text-brand-900">

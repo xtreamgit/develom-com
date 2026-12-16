@@ -18,6 +18,11 @@ describe('SecurityReviewForm', () => {
     vi.unstubAllGlobals()
   })
 
+  it('never falls back to putting contact details in the URL before hydration', () => {
+    render(createElement(SecurityReviewForm))
+    expect(screen.getByRole('form').getAttribute('method')).toBe('post')
+  })
+
   it('routes a documentation request to the contact handler with useful context', async () => {
     const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true })))
     vi.stubGlobal('fetch', fetch)
