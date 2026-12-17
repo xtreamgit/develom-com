@@ -5,10 +5,21 @@ import {
   ArrowDownIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
+  ArrowPathIcon,
+  BellAlertIcon,
+  ChartBarIcon,
+  CheckCircleIcon,
   CheckIcon,
+  DocumentCheckIcon,
   DocumentTextIcon,
   LockClosedIcon,
 } from '@heroicons/react/24/outline'
+import {
+  AlertArtifact,
+  AutomationArtifact,
+  InvoiceArtifact,
+  ReportArtifact,
+} from './WorkflowArtifacts'
 
 const workflows = [
   {
@@ -19,71 +30,105 @@ const workflows = [
     context: 'The agent checks an incoming invoice before payment.',
     reference: 'INV-DEMO-042',
     status: 'Approval required',
+    statusClass: 'bg-[#FFF4DA] text-[#805300]',
+    Icon: DocumentTextIcon,
+    OutcomeIcon: LockClosedIcon,
     decision: 'The agent requests approval',
     explanation: 'The amount is over your policy limit. A person must approve payment.',
-    action: 'Release invoice for payment',
-    facts: [
-      { label: 'Invoice amount', value: '$12,400' },
-      { label: 'Automatic approval limit', value: '$10,000' },
-    ],
-    reviewer: 'Finance controller',
+    artifact: <InvoiceArtifact />,
+    activityTitle: 'The agent records what happened',
+    activityLabel: 'Audit trail',
     auditExplanation: 'A reviewer can trace the match, policy check, and approval request.',
     events: [
       { time: '09:41:02', title: 'Invoice matched', detail: 'Purchase order + receipt verified' },
       { time: '09:41:03', title: 'Policy checked', detail: 'Amount exceeds approval limit' },
       { time: '09:41:04', title: 'Approval requested', detail: 'Routed to Finance controller' },
     ],
-    hold: 'On hold. No payment or ERP write until human approval.',
+    outcome: 'On hold. No payment or ERP write until human approval.',
   },
   {
-    id: 'claim',
-    label: 'Claims',
-    industry: 'Insurance operations',
-    title: 'Claim document review',
-    context: 'The agent checks a claim for missing documents.',
-    reference: 'CLM-DEMO-018',
-    status: 'Review required',
-    decision: 'The agent spots the missing evidence',
-    explanation: 'Proof of loss is missing. It drafts a request for a person to approve.',
-    action: 'Request missing claim evidence',
-    facts: [
-      { label: 'Required document', value: 'Proof of loss' },
-      { label: 'Document check', value: 'Not on file' },
-    ],
-    reviewer: 'Claims reviewer',
-    auditExplanation:
-      'The file check, missing document, and draft request are recorded for review.',
+    id: 'report',
+    label: 'Reports',
+    industry: 'Compliance operations',
+    title: 'Compliance report',
+    context: 'The agent turns scattered evidence into a sourced weekly report.',
+    reference: 'RPT-DEMO-012',
+    status: 'Report prepared',
+    statusClass: 'bg-[#E8F5F0] text-[#17624A]',
+    Icon: ChartBarIcon,
+    OutcomeIcon: DocumentCheckIcon,
+    decision: 'The agent writes the report',
+    explanation: 'It summarizes control checks, flags evidence gaps, and cites its sources.',
+    artifact: <ReportArtifact />,
+    activityTitle: 'The agent preserves the source trail',
+    activityLabel: 'Report provenance',
+    auditExplanation: 'Each finding stays tied to the records used to prepare it.',
     events: [
-      { time: '10:12:01', title: 'Claim file checked', detail: 'Claim form received' },
-      { time: '10:12:02', title: 'Missing evidence flagged', detail: 'Proof of loss not on file' },
-      { time: '10:12:03', title: 'Document request drafted', detail: 'Routed to Claims reviewer' },
+      {
+        time: '10:12:01',
+        title: 'Evidence collected',
+        detail: 'Access export + evidence register',
+      },
+      { time: '10:12:02', title: 'Gaps identified', detail: '3 missing policy evidence records' },
+      { time: '10:12:03', title: 'Report compiled', detail: 'Source references attached' },
     ],
-    hold: 'Draft only. No request sent or claim decision made.',
+    outcome: 'Ready for internal review. Not a certification or regulatory filing.',
   },
   {
-    id: 'referral',
-    label: 'Referrals',
-    industry: 'Healthcare operations',
-    title: 'Referral intake',
-    context: 'The agent checks a referral before submission.',
-    reference: 'REF-DEMO-006',
-    status: 'Consent required',
-    decision: 'The agent checks intake requirements',
-    explanation: 'Consent is missing. It prepares a follow-up for the intake coordinator.',
-    action: 'Request signed consent',
-    facts: [
-      { label: 'Required document', value: 'Signed consent' },
-      { label: 'Consent check', value: 'Not on file' },
-    ],
-    reviewer: 'Intake coordinator',
-    auditExplanation:
-      'Receipt, the consent check, and the staff handoff stay visible in the trail.',
+    id: 'automation',
+    label: 'Automation',
+    industry: 'Service operations',
+    title: 'Support ticket routing',
+    context: 'The agent turns an incoming request into an assigned support ticket.',
+    reference: 'RUN-DEMO-024',
+    status: 'Automation completed',
+    statusClass: 'bg-[#E8F5F0] text-[#17624A]',
+    Icon: ArrowPathIcon,
+    OutcomeIcon: CheckCircleIcon,
+    decision: 'The agent routes the request',
+    explanation: 'It classifies the request, creates a ticket, and assigns the right queue.',
+    artifact: <AutomationArtifact />,
+    activityTitle: 'The agent logs the completed actions',
+    activityLabel: 'Execution log',
+    auditExplanation: 'The ticket and routing rule stay linked to this run.',
     events: [
-      { time: '11:05:01', title: 'Referral received', detail: 'Intake checklist started' },
-      { time: '11:05:02', title: 'Consent gap flagged', detail: 'Signed consent not on file' },
-      { time: '11:05:03', title: 'Follow-up prepared', detail: 'Routed to Intake coordinator' },
+      { time: '11:05:01', title: 'Request classified', detail: 'Category: Account access' },
+      { time: '11:05:02', title: 'Ticket created', detail: 'TASK-DEMO-024 recorded' },
+      { time: '11:05:03', title: 'Queue assigned', detail: 'Identity support · rule ACCESS-01' },
     ],
-    hold: 'On hold. No referral submitted or clinical decision made.',
+    outcome: 'Routing completed within policy. No account permissions changed.',
+  },
+  {
+    id: 'alert',
+    label: 'Alerts',
+    industry: 'Operational monitoring',
+    title: 'Service health alert',
+    context: 'The agent detects an error spike and notifies the on-call team.',
+    reference: 'ALT-DEMO-008',
+    status: 'Threshold crossed',
+    statusClass: 'bg-[#FFF4DA] text-[#805300]',
+    Icon: BellAlertIcon,
+    OutcomeIcon: BellAlertIcon,
+    decision: 'The agent turns signals into an alert',
+    explanation: 'It checks the threshold, groups repeated signals, and notifies operations.',
+    artifact: <AlertArtifact />,
+    activityTitle: 'The agent explains why it alerted',
+    activityLabel: 'Alert timeline',
+    auditExplanation: 'The threshold breach and notification are recorded together.',
+    events: [
+      {
+        time: '11:24:01',
+        title: 'Threshold breach detected',
+        detail: '4.8% error rate exceeds 2.0%',
+      },
+      {
+        time: '11:24:02',
+        title: 'Repeated signals grouped',
+        detail: '8 signals linked to one incident',
+      },
+      { time: '11:24:03', title: 'On-call notified', detail: 'Operations alert delivered' },
+    ],
+    outcome: 'On-call notified. No production configuration changed.',
   },
 ]
 
@@ -105,6 +150,8 @@ export default function WorkflowPreview() {
   const [isInteractive, setIsInteractive] = useState(false)
   const id = useId()
   const workflow = workflows[activeIndex]
+  const HeaderIcon = workflow.Icon
+  const OutcomeIcon = workflow.OutcomeIcon
   const slideId = `${id}-slide`
   const headingId = `${id}-heading`
   useEffect(() => {
@@ -150,7 +197,11 @@ export default function WorkflowPreview() {
         </div>
       </div>
 
-      <div className="mt-3 flex gap-2" role="group" aria-label="Choose a workflow example">
+      <div
+        className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
+        role="group"
+        aria-label="Choose a workflow example"
+      >
         {workflows.map((item, index) => (
           <button
             key={item.id}
@@ -179,10 +230,7 @@ export default function WorkflowPreview() {
           <div className="overflow-hidden rounded-lg border border-[#BDD5EE] bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 py-3 sm:px-5">
               <div className="flex items-center gap-2.5">
-                <DocumentTextIcon
-                  aria-hidden="true"
-                  className="h-5 w-5 shrink-0 text-brand-medium"
-                />
+                <HeaderIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-brand-medium" />
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4A6585]">
                     {workflow.industry}
@@ -197,33 +245,19 @@ export default function WorkflowPreview() {
             <div className="px-4 py-4 sm:px-5">
               <AgentCallout title={workflow.decision} detail={workflow.explanation} />
               <div className="rounded-sm border border-[#E2E8F0] p-3">
-                <p className="inline-block rounded-sm bg-[#FFF4DA] px-2 py-0.5 text-xs font-semibold text-[#805300]">
+                <p
+                  className={`inline-block rounded-sm px-2 py-0.5 text-xs font-semibold ${workflow.statusClass}`}
+                >
                   {workflow.status}
                 </p>
-                <p className="mt-2 text-xs text-[#4A6585]">Proposed action</p>
-                <p className="mt-0.5 text-sm font-semibold">{workflow.action}</p>
-                <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-[#E2E8F0] pt-3">
-                  {workflow.facts.map((fact) => (
-                    <div key={fact.label}>
-                      <dt className="text-xs leading-5 text-[#4A6585]">{fact.label}</dt>
-                      <dd className="mt-0.5 text-sm font-semibold tabular-nums">{fact.value}</dd>
-                    </div>
-                  ))}
-                  <div className="col-span-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                    <dt className="text-xs text-[#4A6585]">Assigned reviewer</dt>
-                    <dd className="text-sm font-semibold">{workflow.reviewer}</dd>
-                  </div>
-                </dl>
+                {workflow.artifact}
               </div>
 
               <div className="mt-4">
-                <AgentCallout
-                  title="The agent records what happened"
-                  detail={workflow.auditExplanation}
-                />
+                <AgentCallout title={workflow.activityTitle} detail={workflow.auditExplanation} />
                 <div className="flex flex-wrap items-baseline justify-between gap-1">
                   <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#4A6585]">
-                    Audit trail
+                    {workflow.activityLabel}
                   </h4>
                   <p className="text-[11px] text-[#4A6585]">16 Dec 2026 · UTC</p>
                 </div>
@@ -251,11 +285,11 @@ export default function WorkflowPreview() {
             </div>
 
             <div className="flex items-start gap-2 border-t border-[#BDD5EE] bg-ground px-4 py-3 sm:px-5">
-              <LockClosedIcon
+              <OutcomeIcon
                 aria-hidden="true"
                 className="mt-0.5 h-4 w-4 shrink-0 text-brand-medium"
               />
-              <p className="text-xs font-medium leading-5 text-brand">{workflow.hold}</p>
+              <p className="text-xs font-medium leading-5 text-brand">{workflow.outcome}</p>
             </div>
           </div>
           <figcaption className="mt-3 text-center text-xs leading-5 text-[#4A6585]">
