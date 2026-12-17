@@ -5,9 +5,9 @@ export default function HomeHero() {
   return (
     <section className="bg-surface-light pt-24 pb-16 px-6">
       <div className="mx-auto max-w-content">
-        <div className="flex flex-col gap-12 lg:flex-row lg:items-center lg:gap-16">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-16">
           {/* Copy */}
-          <div className="min-w-0 flex-1 lg:max-w-[500px]">
+          <div className="min-w-0 flex-1 lg:max-w-[500px] lg:pt-20">
             <h1 className="text-[40px] font-extrabold leading-[1.2] tracking-[-0.02em] text-[#0D1B2A] sm:text-hero">
               AI Agent Orchestration &amp; Governance
             </h1>
