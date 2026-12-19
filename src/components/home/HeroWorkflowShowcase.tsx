@@ -244,12 +244,55 @@ export default function HeroWorkflowShowcase() {
         Showing {workflow.tabLabel} example: {workflow.title}
       </p>
 
+      {/* Bottom Mews-style 4-pill tab switcher (placed before panel in DOM for Tab order, ordered visually below) */}
+      <div className="order-2 mt-4">
+        <div
+          role="tablist"
+          aria-label="Agent workflow examples"
+          className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center"
+        >
+          {WORKFLOWS.map((item, index) => {
+            const isActive = index === activeIndex
+            return (
+              <button
+                key={item.id}
+                ref={(el) => {
+                  tabRefs.current[index] = el
+                }}
+                id={`${baseId}-tab-${item.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={panelId}
+                tabIndex={isActive ? 0 : -1}
+                onClick={() => setActiveIndex(index)}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
+                className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.07em] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-medium focus-visible:ring-offset-2 ${
+                  isActive
+                    ? 'bg-dark-base text-on-dark shadow-[0_4px_14px_rgba(9,24,40,0.28)] ring-1 ring-signal/60'
+                    : 'bg-[#365371]/85 text-white/95 hover:bg-brand'
+                }`}
+              >
+                {isActive && (
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-signal" />
+                )}
+                {item.tabLabel}
+              </button>
+            )
+          })}
+        </div>
+        <p className="mt-2.5 text-center text-[11px] font-medium text-[#4A6585]">
+          Illustrative workflows · Synthetic data, not customer records
+        </p>
+      </div>
+
       {/* Elevated product preview window */}
       <div
         id={panelId}
         role="tabpanel"
         aria-labelledby={activeTabId}
-        className="overflow-hidden rounded-xl border border-[#C6DDF0] bg-white shadow-[0_14px_38px_rgba(9,24,40,0.11)]"
+        tabIndex={0}
+        className="order-1 overflow-hidden rounded-xl border border-[#C6DDF0] bg-white shadow-[0_14px_38px_rgba(9,24,40,0.11)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-medium focus-visible:ring-offset-2"
       >
         {/* Console window bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2EEF7] bg-[#F6FAFD] px-4 py-2.5">
@@ -334,48 +377,6 @@ export default function HeroWorkflowShowcase() {
           <OutcomeIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-brand-medium" />
           <p className="text-[12px] font-medium leading-4 text-brand">{workflow.outcome}</p>
         </div>
-      </div>
-
-      {/* Bottom Mews-style 4-pill tab switcher */}
-      <div className="mt-4">
-        <div
-          role="tablist"
-          aria-label="Agent workflow examples"
-          className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center"
-        >
-          {WORKFLOWS.map((item, index) => {
-            const isActive = index === activeIndex
-            return (
-              <button
-                key={item.id}
-                ref={(el) => {
-                  tabRefs.current[index] = el
-                }}
-                id={`${baseId}-tab-${item.id}`}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-controls={panelId}
-                tabIndex={isActive ? 0 : -1}
-                onClick={() => setActiveIndex(index)}
-                onKeyDown={(event) => handleTabKeyDown(event, index)}
-                className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.07em] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-medium focus-visible:ring-offset-2 ${
-                  isActive
-                    ? 'bg-dark-base text-on-dark shadow-[0_4px_14px_rgba(9,24,40,0.28)] ring-1 ring-signal/60'
-                    : 'bg-[#365371]/85 text-white/95 hover:bg-brand'
-                }`}
-              >
-                {isActive && (
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-signal" />
-                )}
-                {item.tabLabel}
-              </button>
-            )
-          })}
-        </div>
-        <p className="mt-2.5 text-center text-[11px] font-medium text-[#4A6585]">
-          Illustrative workflows · Synthetic data, not customer records
-        </p>
       </div>
     </div>
   )

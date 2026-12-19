@@ -99,6 +99,11 @@ describe('HeroWorkflowShowcase', () => {
 
     fireEvent.keyDown(alertsTab, { key: 'Home' })
     expect(invoicesTab.getAttribute('aria-selected')).toBe('true')
+
+    const tablist = screen.getByRole('tablist')
+    const panel = screen.getByRole('tabpanel')
+    expect(panel.getAttribute('tabindex')).toBe('0')
+    expect(tablist.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
 
