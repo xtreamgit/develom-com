@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isAdminOrSelf, isAdminField, isLoggedIn } from '../access/roles'
+import { hasRole, isAdmin, isAdminOrSelf, isAdminField } from '../access/roles'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -15,10 +15,25 @@ export const Users: CollectionConfig = {
   },
   access: {
     create: isAdmin,
-    read: isLoggedIn,
+    read: isAdminOrSelf,
     update: isAdminOrSelf,
     delete: isAdmin,
   },
+  endpoints: [
+    {
+      path: '/init',
+      method: 'get',
+      handler: (req) => {
+        if (!hasRole(req.user, 'admin')) {
+          return Response.json(
+            { errors: [{ message: 'You are not allowed to perform this action.' }] },
+            { status: 403 },
+          )
+        }
+        return Response.json({ initialized: true })
+      },
+    },
+  ],
   fields: [
     {
       name: 'name',
