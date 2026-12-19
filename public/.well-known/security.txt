@@ -1,0 +1,5 @@
+Contact: https://develom.com/trust
+Contact: https://develom.com/contact
+Expires: 2027-12-19T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://develom.com/.well-known/security.txt

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { isValidPollSecret } from '@/lib/pollSecret'
 
 // Returns approved posts not yet platform-notified.
 // Secured by X-Poll-Secret header to avoid requiring full session auth.
@@ -9,7 +10,7 @@ export async function GET(req: NextRequest) {
   if (!secret) {
     return NextResponse.json({ error: 'Poll endpoint not configured' }, { status: 503 })
   }
-  if (req.headers.get('x-poll-secret') !== secret) {
+  if (!isValidPollSecret(req.headers.get('x-poll-secret'), secret)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
