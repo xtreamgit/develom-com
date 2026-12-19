@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { canCreate, canUpdate, canDelete, hasRole } from '../access/roles'
+import { canCreate, canUpdate, canDelete, hasRole, isLoggedInField } from '../access/roles'
 import { setCreatedBy } from '../hooks/setCreatedBy'
 
 export const Media: CollectionConfig = {
@@ -13,8 +13,11 @@ export const Media: CollectionConfig = {
     create: canCreate,
     read: ({ req: { user } }) => {
       if (hasRole(user, ['admin', 'editor'])) return true
-      // Authors and viewers can only see public and internal assets
-      return { accessLevel: { in: ['public', 'internal'] } }
+      if (user) {
+        // Authors and viewers can only see public and internal assets
+        return { accessLevel: { in: ['public', 'internal'] } }
+      }
+      return { accessLevel: { equals: 'public' } }
     },
     update: canUpdate,
     delete: canDelete,
@@ -62,11 +65,40 @@ export const Media: CollectionConfig = {
     // Raster images are converted to WebP at each size. SVGs are not processed
     // by sharp (Payload skips imageSizes for SVG MIME type automatically).
     imageSizes: [
-      { name: 'thumbnail', width: 400, height: 300, position: 'centre', formatOptions: { format: 'webp', options: { quality: 82 } } },
-      { name: 'card', width: 800, height: 600, position: 'centre', formatOptions: { format: 'webp', options: { quality: 82 } } },
-      { name: 'hero', width: 1200, position: 'centre', formatOptions: { format: 'webp', options: { quality: 85 } } },
-      { name: 'og', width: 1200, height: 630, position: 'centre', formatOptions: { format: 'webp', options: { quality: 85 } } },
-      { name: 'avatar', width: 200, height: 200, position: 'centre', formatOptions: { format: 'webp', options: { quality: 80 } } },
+      {
+        name: 'thumbnail',
+        width: 400,
+        height: 300,
+        position: 'centre',
+        formatOptions: { format: 'webp', options: { quality: 82 } },
+      },
+      {
+        name: 'card',
+        width: 800,
+        height: 600,
+        position: 'centre',
+        formatOptions: { format: 'webp', options: { quality: 82 } },
+      },
+      {
+        name: 'hero',
+        width: 1200,
+        position: 'centre',
+        formatOptions: { format: 'webp', options: { quality: 85 } },
+      },
+      {
+        name: 'og',
+        width: 1200,
+        height: 630,
+        position: 'centre',
+        formatOptions: { format: 'webp', options: { quality: 85 } },
+      },
+      {
+        name: 'avatar',
+        width: 200,
+        height: 200,
+        position: 'centre',
+        formatOptions: { format: 'webp', options: { quality: 80 } },
+      },
     ],
     adminThumbnail: 'thumbnail',
   },
@@ -92,6 +124,9 @@ export const Media: CollectionConfig = {
     {
       name: 'creator',
       type: 'text',
+      access: {
+        read: isLoggedInField,
+      },
       admin: {
         description: 'Who created this asset — e.g. "Viz pipeline", "Mara", "Hector", "Stock"',
       },
@@ -187,6 +222,9 @@ export const Media: CollectionConfig = {
       name: 'createdBy',
       type: 'relationship',
       relationTo: 'users',
+      access: {
+        read: isLoggedInField,
+      },
       admin: {
         readOnly: true,
         position: 'sidebar',
