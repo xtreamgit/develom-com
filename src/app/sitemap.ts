@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { resources } from '@/lib/resources'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,6 +44,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: 'https://develom.com/industries/insurance', changeFrequency: 'monthly', priority: 0.7 },
     { url: 'https://develom.com/industries/legal', changeFrequency: 'monthly', priority: 0.7 },
     { url: 'https://develom.com/ai-solution-finder', changeFrequency: 'monthly', priority: 0.7 },
+    { url: 'https://develom.com/resources', changeFrequency: 'monthly', priority: 0.8 },
+    ...resources.map(({ href }) => ({
+      url: `https://develom.com${href}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
     { url: 'https://develom.com/blog', changeFrequency: 'weekly', priority: 0.8 },
     { url: 'https://develom.com/contact', changeFrequency: 'yearly', priority: 0.7 },
     { url: 'https://develom.com/trust', changeFrequency: 'monthly', priority: 0.8 },
