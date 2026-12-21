@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { unstable_noStore as noStore } from 'next/cache'
 import { BlogBody } from '@/components/blog/BlogBody'
+import { DEFAULT_SOCIAL_IMAGE } from '@/lib/websiteMetadata'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,7 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
             alt: post.featuredImage.alt ?? post.title ?? '',
           },
         ]
-      : [{ url: '/og-default.png', width: 1200, height: 630, alt: post.title ?? 'Develom Blog' }]
+      : [{ url: DEFAULT_SOCIAL_IMAGE, width: 1200, height: 630, alt: 'Develom' }]
 
     return {
       title: `${post.title ?? ''} | Develom Blog`,
@@ -124,7 +125,8 @@ export default async function BlogPostPage({ params }: PageProps) {
   const tags: Tag[] = Array.isArray(post.tags) ? post.tags.filter(Boolean) : []
   const titleParts = splitTitle(post.title)
   const readTime = estimateReadTime(post.body)
-  const authorName: string = post.createdBy?.name ?? 'Develom'
+  const namedAuthor = post.createdBy?.name?.trim()
+  const authorName = namedAuthor || 'Develom'
   const authorInitial = authorName.charAt(0).toUpperCase()
   const heroImage = post.featuredImage?.url ? post.featuredImage : null
 
@@ -136,12 +138,14 @@ export default async function BlogPostPage({ params }: PageProps) {
     url: `https://develom.com/blog/${slug}`,
     datePublished: post.date ? new Date(post.date).toISOString().slice(0, 10) : undefined,
     dateModified: post.updatedAt ? new Date(post.updatedAt).toISOString().slice(0, 10) : undefined,
-    author: { '@type': 'Organization', name: 'Develom', url: 'https://develom.com' },
+    author: namedAuthor
+      ? { '@type': 'Person', name: authorName }
+      : { '@type': 'Organization', name: authorName, url: 'https://develom.com' },
     publisher: {
       '@type': 'Organization',
       name: 'Develom',
       url: 'https://develom.com',
-      logo: { '@type': 'ImageObject', url: 'https://develom.com/logo.png' },
+      logo: { '@type': 'ImageObject', url: 'https://develom.com/develom_logo.svg' },
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': `https://develom.com/blog/${slug}` },
   }
@@ -150,7 +154,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     <main>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
       {/* ── Post Hero ── */}
