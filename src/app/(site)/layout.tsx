@@ -1,10 +1,10 @@
 import React from 'react'
 import type { Metadata } from 'next'
-import { Analytics } from '@vercel/analytics/react'
-import { SpeedInsights } from '@vercel/speed-insights/next'
+import Script from 'next/script'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import CookieConsent from '@/components/shared/CookieConsent'
+import { googleAnalyticsBootstrap } from '@/lib/analytics'
 import { getSiteSettings } from '@/lib/getGlobals'
 import './globals.css'
 
@@ -58,6 +58,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
+        {gaId && <script dangerouslySetInnerHTML={{ __html: googleAnalyticsBootstrap(gaId) }} />}
         {process.env.NODE_ENV === 'production' && headScripts && (
           <div dangerouslySetInnerHTML={{ __html: headScripts }} />
         )}
@@ -65,10 +66,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <body className="font-sans text-text antialiased">
         <Nav />
         {children}
-        <Footer />
-        <CookieConsent gaId={gaId} />
-        <Analytics />
-        <SpeedInsights />
+        <Footer cookieSettings={<CookieConsent />} />
+        {gaId && (
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`} />
+        )}
         {process.env.NODE_ENV === 'production' && bodyScripts && (
           <div dangerouslySetInnerHTML={{ __html: bodyScripts }} />
         )}

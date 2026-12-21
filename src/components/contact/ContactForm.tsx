@@ -33,13 +33,18 @@ export default function ContactForm() {
         body: JSON.stringify(data),
       })
 
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}))
-        throw new Error(body.message ?? 'Something went wrong. Please try again.')
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok || body?.ok !== true) {
+        throw new Error(body?.message ?? 'Something went wrong. Please try again.')
       }
 
       setState('success')
       formRef.current?.reset()
+      window.gtag?.('event', 'generate_lead', {
+        form_name: 'contact',
+        page_location: `${window.location.origin}/contact`,
+        page_referrer: '',
+      })
     } catch (err) {
       setState('error')
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')

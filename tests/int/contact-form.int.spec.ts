@@ -14,6 +14,8 @@ describe('ContactForm', () => {
   })
 
   it('shows the server message when delivery fails', async () => {
+    const gtag = vi.fn()
+    vi.stubGlobal('gtag', gtag)
     vi.stubGlobal(
       'fetch',
       vi
@@ -26,5 +28,25 @@ describe('ContactForm', () => {
 
     expect(await screen.findByText(failure)).toBeTruthy()
     expect(screen.queryByText(/Message sent/)).toBeNull()
+    expect(gtag).not.toHaveBeenCalled()
+  })
+
+  it('reports a lead with no submitted fields after the API confirms success', async () => {
+    const gtag = vi.fn()
+    vi.stubGlobal('gtag', gtag)
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ok: true })))
+
+    const { container } = render(createElement(ContactForm))
+    fireEvent.change(screen.getByLabelText(/work email/i), {
+      target: { value: 'synthetic@example.test' },
+    })
+    fireEvent.submit(container.querySelector('form')!)
+
+    expect(await screen.findByText(/Message sent/)).toBeTruthy()
+    expect(gtag).toHaveBeenCalledExactlyOnceWith('event', 'generate_lead', {
+      form_name: 'contact',
+      page_location: `${window.location.origin}/contact`,
+      page_referrer: '',
+    })
   })
 })

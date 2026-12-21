@@ -10,7 +10,7 @@ const SOCIAL_ICONS: Record<string, { icon: string; label: string }> = {
   githubUrl: { icon: '/github.svg', label: 'GitHub' },
 }
 
-export default async function Footer() {
+export default async function Footer({ cookieSettings }: { cookieSettings: React.ReactNode }) {
   let nav = null
   let settings = null
 
@@ -106,6 +106,7 @@ export default async function Footer() {
             >
               Trust &amp; Security
             </Link>
+            {cookieSettings}
           </div>
           {socialLinks.length > 0 && (
             <div className="flex gap-4">
