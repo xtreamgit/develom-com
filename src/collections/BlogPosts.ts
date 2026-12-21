@@ -1,8 +1,19 @@
 import type { CollectionConfig } from 'payload'
-import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
+import {
+  convertMarkdownToLexical,
+  editorConfigFactory,
+  EXPERIMENTAL_TableFeature,
+  lexicalEditor,
+  type LexicalEditorProps,
+} from '@payloadcms/richtext-lexical'
 import { canCreate, isLoggedIn, canUpdate, canDelete } from '../access/roles'
 import { setCreatedBy } from '../hooks/setCreatedBy'
 import { slugify } from '../lib/slugify'
+
+const features: LexicalEditorProps['features'] = ({ rootFeatures }) => [
+  ...rootFeatures,
+  EXPERIMENTAL_TableFeature(),
+]
 
 export const BlogPosts: CollectionConfig = {
   slug: 'blog-posts',
@@ -26,7 +37,10 @@ export const BlogPosts: CollectionConfig = {
         // Accept body as a markdown string from API clients (e.g. the writer agent).
         // The admin UI sends body as a Lexical object — leave that path untouched.
         if (data && typeof data.body === 'string' && data.body.trim().length > 0) {
-          const editorConfig = await editorConfigFactory.default({ config: req.payload.config })
+          const editorConfig = await editorConfigFactory.fromFeatures({
+            config: req.payload.config,
+            features,
+          })
           data.body = convertMarkdownToLexical({ editorConfig, markdown: data.body })
         }
         return data
@@ -53,7 +67,7 @@ export const BlogPosts: CollectionConfig = {
       relationTo: 'categories',
       admin: { description: 'Primary content category' },
     },
-    { name: 'body', type: 'richText' },
+    { name: 'body', type: 'richText', editor: lexicalEditor({ features }) },
     { name: 'featuredImage', type: 'upload', relationTo: 'media' },
     {
       name: 'createdBy',
