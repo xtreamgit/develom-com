@@ -74,53 +74,33 @@ const SOLUTIONS = [
   },
 ]
 
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: 'What bar association guidance exists on AI use by lawyers?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Bar associations across the US have issued formal guidance on attorney AI use under existing professional responsibility rules. Common themes include: competence requirements extend to AI tools used in legal work; attorneys remain responsible for AI-generated output; confidentiality obligations apply to data submitted to AI systems; and supervision duties extend to AI-assisted work product. Several state bars require disclosure of AI use in filings. Attorneys should consult their jurisdiction\'s guidance before deploying AI in client matters.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'What is AI hallucination in legal context and why does it matter?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'AI hallucination occurs when a language model generates plausible-sounding but factually incorrect output — including fabricated case citations, invented statutes, or misrepresented holdings. In legal practice, submitting AI-hallucinated citations has resulted in sanctions, fee awards, and disciplinary referrals. The risk is not hypothetical: multiple courts have now issued standing orders requiring attorneys to verify any AI-generated legal research before filing.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'Which legal tasks are most suitable for AI automation?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Legal tasks with structured, pattern-based inputs tolerate AI well: contract clause review, document classification, eDiscovery triage, privilege screening, and conflict checking. Tasks requiring judgment, novelty, or factual accuracy under penalty — drafting dispositive motions, case strategy, court filings — require rigorous human review of all AI output. The appropriate AI tool and oversight structure differ by task, which is why task-specific evaluation matters more than selecting a single legal AI platform.',
-      },
-    },
-    {
-      '@type': 'Question',
-      name: 'How should law firms structure human oversight of AI tools?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Effective human oversight of legal AI requires: designating a supervising attorney responsible for reviewing AI output before use; establishing task-specific review protocols that match oversight intensity to risk level; documenting the AI tools used and the review steps applied; and maintaining records sufficient to demonstrate that attorney judgment — not AI output — drove final work product. This structure satisfies both professional responsibility obligations and growing court disclosure requirements.',
-      },
-    },
-  ],
-}
+const FAQS = [
+  {
+    question: 'What bar association guidance exists on AI use by lawyers?',
+    answer:
+      'Bar associations across the US have issued formal guidance on attorney AI use under existing professional responsibility rules. Common themes include: competence requirements extend to AI tools used in legal work; attorneys remain responsible for AI-generated output; confidentiality obligations apply to data submitted to AI systems; and supervision duties extend to AI-assisted work product. Several state bars require disclosure of AI use in filings. Attorneys should consult their jurisdiction\'s guidance before deploying AI in client matters.',
+  },
+  {
+    question: 'What is AI hallucination in legal context and why does it matter?',
+    answer:
+      'AI hallucination occurs when a language model generates plausible-sounding but factually incorrect output — including fabricated case citations, invented statutes, or misrepresented holdings. In legal practice, submitting AI-hallucinated citations has resulted in sanctions, fee awards, and disciplinary referrals. The risk is not hypothetical: multiple courts have now issued standing orders requiring attorneys to verify any AI-generated legal research before filing.',
+  },
+  {
+    question: 'Which legal tasks are most suitable for AI automation?',
+    answer:
+      'Legal tasks with structured, pattern-based inputs tolerate AI well: contract clause review, document classification, eDiscovery triage, privilege screening, and conflict checking. Tasks requiring judgment, novelty, or factual accuracy under penalty — drafting dispositive motions, case strategy, court filings — require rigorous human review of all AI output. The appropriate AI tool and oversight structure differ by task, which is why task-specific evaluation matters more than selecting a single legal AI platform.',
+  },
+  {
+    question: 'How should law firms structure human oversight of AI tools?',
+    answer:
+      'Effective human oversight of legal AI requires: designating a supervising attorney responsible for reviewing AI output before use; establishing task-specific review protocols that match oversight intensity to risk level; documenting the AI tools used and the review steps applied; and maintaining records sufficient to demonstrate that attorney judgment — not AI output — drove final work product. This structure satisfies both professional responsibility obligations and growing court disclosure requirements.',
+  },
+]
 
 export default function LegalPage() {
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-      <IndustryPage
+    <IndustryPage
+      faqs={FAQS}
       eyebrow="Legal AI"
       hero={{
         headline: "Legal AI That's Defensible, Not Just Impressive",
@@ -145,6 +125,5 @@ export default function LegalPage() {
         cta: 'Start the Match',
       }}
     />
-    </>
   )
 }
