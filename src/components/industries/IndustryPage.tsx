@@ -11,12 +11,18 @@ export interface IndustryColumn {
   icon: React.ReactNode
 }
 
+interface IndustryFaq {
+  question: string
+  answer: string
+}
+
 export interface IndustryPageProps {
   eyebrow: string
   hero: { headline: string; subheadline: string; cta: string }
   problem: { headline: string; body: string }
   whatWeDo: { headline: string; body: string; columns: IndustryColumn[] }
   solutions: SolutionCard[]
+  faqs: IndustryFaq[]
   trust: string
   ctaClose: { headline: string; body: string; cta: string }
 }
@@ -55,6 +61,7 @@ export default function IndustryPage({
   problem,
   whatWeDo,
   solutions,
+  faqs,
   trust,
   ctaClose,
 }: IndustryPageProps) {
@@ -196,6 +203,8 @@ export default function IndustryPage({
         </div>
       </section>
 
+      {faqs.length > 0 && <IndustryFaqSection faqs={faqs} />}
+
       {/* CTA Close */}
       <section className="bg-navy px-6 py-24 md:py-32">
         <div className="mx-auto max-w-[680px] text-center">
@@ -219,5 +228,46 @@ export default function IndustryPage({
         </div>
       </section>
     </main>
+  )
+}
+
+function IndustryFaqSection({ faqs }: { faqs: IndustryFaq[] }) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  }
+
+  return (
+    <section
+      aria-labelledby="industry-faq-heading"
+      className="bg-[#F8FAFC] px-6 py-20 md:py-28"
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
+      />
+      <div className="mx-auto max-w-[780px]">
+        <h2
+          id="industry-faq-heading"
+          className="mb-8 text-navy"
+          style={{ fontSize: 'clamp(1.5rem, 2.5vw + 0.5rem, 2.25rem)', fontWeight: 700 }}
+        >
+          Frequently Asked Questions
+        </h2>
+        <div className="space-y-4">
+          {faqs.map(({ question, answer }) => (
+            <div key={question} className="rounded-xl border border-[#E2E8F0] bg-white p-6">
+              <h3 className="text-[17px] font-bold text-navy">{question}</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted">{answer}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   )
 }

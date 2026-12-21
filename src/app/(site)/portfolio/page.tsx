@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import { websiteMetadata } from '@/lib/websiteMetadata'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 
@@ -9,11 +9,12 @@ import type { PortfolioProject } from '@/types/portfolio'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+export const metadata = websiteMetadata({
+  path: '/portfolio',
   title: 'Portfolio | Develom AI Projects',
   description:
     'AI architecture, agentic applications, and automation systems built by Develom for regulated industries. Explore our flagship GCP-native AI projects.',
-}
+})
 
 export default async function PortfolioPage() {
   const payload = await getPayload({ config: configPromise })
