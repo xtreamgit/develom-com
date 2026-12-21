@@ -1,36 +1,51 @@
 // @vitest-environment node
-import { convertLexicalToMarkdown, editorConfigFactory } from '@payloadcms/richtext-lexical'
-import type { PayloadRequest } from 'payload'
-import { expect, it } from 'vitest'
+import {
+  buildEditorState,
+  type SerializedTableCellNode,
+  type SerializedTableNode,
+  type SerializedTableRowNode,
+  upgradeLexicalData,
+} from '@payloadcms/richtext-lexical'
+import type { Payload } from 'payload'
+import { expect, it, vi } from 'vitest'
 import configPromise from '@/payload.config'
 
-it('imports Markdown tables into the Blog Posts editor without losing existing rich text features', async () => {
+it('round-trips a Lexical JSON table through the Blog Posts body editor', async () => {
   const config = await configPromise
   const collection = config.collections.find(({ slug }) => slug === 'blog-posts')!
-  const body = collection.fields.find((field) => field.type === 'richText' && field.name === 'body')
-  if (body?.type !== 'richText') throw new Error('Missing Blog Posts body field')
-  const data = {
-    body: '## Deadlines\n\n| Obligation | Date |\n| --- | --- |\n| Annex III | **2 December 2027** |',
+  const element = { direction: null, format: '' as const, indent: 0, version: 1 }
+  const table: SerializedTableNode<SerializedTableRowNode<SerializedTableCellNode>> = {
+    ...element,
+    type: 'table',
+    children: [
+      {
+        ...element,
+        type: 'tablerow',
+        children: ['Annex III', '2 December 2027'].map((text) => ({
+          ...element,
+          type: 'tablecell',
+          backgroundColor: null,
+          colSpan: 1,
+          headerState: 1,
+          rowSpan: 1,
+          children: buildEditorState({ text }).root.children,
+        })),
+      },
+    ],
   }
-  const normalize = collection.hooks?.beforeValidate?.[0]
-  if (!normalize) throw new Error('Missing Blog Posts Markdown conversion hook')
+  const body = { root: { ...buildEditorState({}).root, children: [table] } }
+  const update = vi.fn()
 
-  const result = await normalize({
-    collection,
-    context: {},
-    data,
-    operation: 'create',
-    req: { payload: { config } } as PayloadRequest,
+  await upgradeLexicalData({
+    payload: {
+      config: { ...config, collections: [collection], globals: [] },
+      count: vi.fn().mockResolvedValue({ totalDocs: 1 }),
+      find: vi.fn().mockResolvedValue({ docs: [{ id: 1, body: structuredClone(body) }] }),
+      update,
+    } as unknown as Payload,
   })
 
-  expect(result.body.root.children.map(({ type }: { type: string }) => type)).toEqual([
-    'heading',
-    'table',
-  ])
-  const markdown = convertLexicalToMarkdown({
-    data: result.body,
-    editorConfig: editorConfigFactory.fromField({ field: body }),
-  })
-  expect(markdown).toContain('## Deadlines')
-  expect(markdown).toContain('| Annex III | **2 December 2027** |')
+  expect(update).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ collection: 'blog-posts', id: 1, data: { id: 1, body } }),
+  )
 })
