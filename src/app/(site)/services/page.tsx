@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import { websiteMetadata } from '@/lib/websiteMetadata'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 
@@ -9,11 +9,12 @@ import ServicesCTA from '@/components/services/ServicesCTA'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
+export const metadata = websiteMetadata({
+  path: '/services',
   title: 'AI Services — Architecture, Applications & Automation | Develom',
   description:
     'Develom builds AI architecture, agentic applications, and automation systems for regulated industries. GCP-native. Compliance-ready by default.',
-}
+})
 
 export default async function ServicesPage() {
   const payload = await getPayload({ config: configPromise })

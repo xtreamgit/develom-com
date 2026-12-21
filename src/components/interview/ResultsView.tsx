@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import type { Variants, Transition } from 'framer-motion'
+import { saveContactPrefill } from '@/lib/contactPrefill'
 import type { Recommendation } from './types'
 
 const complexityConfig = {
@@ -31,7 +32,6 @@ interface ResultsViewProps {
 
 export default function ResultsView({ recommendation, name, email }: ResultsViewProps) {
   const firstName = name.split(' ')[0]
-  const contactUrl = `/contact?name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}`
 
   return (
     <motion.div
@@ -221,7 +221,11 @@ export default function ResultsView({ recommendation, name, email }: ResultsView
           Schedule a free 30-minute strategy call with the Develom team.
         </p>
         <motion.a
-          href={contactUrl}
+          href="/contact"
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+            saveContactPrefill(name, email)
+          }}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           transition={{ type: 'spring', stiffness: 400, damping: 25 }}
