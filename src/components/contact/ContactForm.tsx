@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
+import { takeContactPrefill } from '@/lib/contactPrefill'
 
 type FormState = 'idle' | 'submitting' | 'success' | 'error'
 
@@ -19,6 +20,15 @@ export default function ContactForm() {
   const [error, setError] = useState('')
   const formRef = useRef<HTMLFormElement>(null)
 
+  useEffect(() => {
+    const prefill = takeContactPrefill()
+    if (!prefill) return
+    for (const [name, value] of Object.entries(prefill)) {
+      const input = formRef.current?.elements.namedItem(name)
+      if (input instanceof HTMLInputElement && !input.value) input.value = value
+    }
+  }, [])
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setState('submitting')
@@ -33,13 +43,18 @@ export default function ContactForm() {
         body: JSON.stringify(data),
       })
 
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}))
-        throw new Error(body.message ?? 'Something went wrong. Please try again.')
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok || body?.ok !== true) {
+        throw new Error(body?.message ?? 'Something went wrong. Please try again.')
       }
 
       setState('success')
       formRef.current?.reset()
+      window.gtag?.('event', 'generate_lead', {
+        form_name: 'contact',
+        page_location: `${window.location.origin}/contact`,
+        page_referrer: '',
+      })
     } catch (err) {
       setState('error')
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
