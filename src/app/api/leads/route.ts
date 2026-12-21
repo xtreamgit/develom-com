@@ -3,6 +3,7 @@ import nodemailer from 'nodemailer'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { createRateLimiter, getClientIp } from '@/lib/rateLimit'
+import { buildGatedDownloadUrl } from '@/lib/gatedDownloads'
 
 const checkClientRateLimit = createRateLimiter({ limit: 10, windowMs: 10 * 60 * 1000 })
 
@@ -92,5 +93,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ ok: true }, { status: 200 })
+  const downloadUrl = buildGatedDownloadUrl(trimmed.source)
+
+  return NextResponse.json(downloadUrl ? { ok: true, downloadUrl } : { ok: true }, { status: 200 })
 }

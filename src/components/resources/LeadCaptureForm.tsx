@@ -11,10 +11,13 @@ interface LeadCaptureFormProps {
 
 export default function LeadCaptureForm({
   source = 'ai-governance-guide',
-  downloadPath = '/downloads/Develom_AI_Governance_Methods.pdf',
+  downloadPath,
 }: LeadCaptureFormProps) {
   const [state, setState] = useState<FormState>('idle')
   const [error, setError] = useState('')
+  const [resolvedDownloadUrl, setResolvedDownloadUrl] = useState<string | null>(
+    downloadPath ?? null,
+  )
   const formRef = useRef<HTMLFormElement>(null)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -34,11 +37,18 @@ export default function LeadCaptureForm({
         body: JSON.stringify(data),
       })
 
+      const body = await res.json().catch(() => ({}))
       if (!res.ok) {
-        const body = await res.json().catch(() => ({}))
         throw new Error(body.message ?? 'Something went wrong. Please try again.')
       }
 
+      const nextDownloadUrl =
+        typeof body.downloadUrl === 'string' ? body.downloadUrl : (downloadPath ?? null)
+      if (!nextDownloadUrl) {
+        throw new Error('Download link unavailable. Please try again.')
+      }
+
+      setResolvedDownloadUrl(nextDownloadUrl)
       setState('success')
       formRef.current?.reset()
     } catch (err) {
@@ -47,7 +57,7 @@ export default function LeadCaptureForm({
     }
   }
 
-  if (state === 'success') {
+  if (state === 'success' && resolvedDownloadUrl) {
     return (
       <div className="flex flex-col items-center gap-6 rounded-2xl border border-[#D1FAE5] bg-[#F0FDF4] px-8 py-10 text-center">
         <div
@@ -63,7 +73,13 @@ export default function LeadCaptureForm({
           }}
         >
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M5 13l4 4L19 7" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M5 13l4 4L19 7"
+              stroke="#fff"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </div>
         <div>
@@ -73,12 +89,18 @@ export default function LeadCaptureForm({
           </p>
         </div>
         <a
-          href={downloadPath}
+          href={resolvedDownloadUrl}
           download
           className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-6 py-3 text-[15px] font-semibold text-white transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 3v13m0 0l-4-4m4 4l4-4M4 20h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M12 3v13m0 0l-4-4m4 4l4-4M4 20h16"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
           Download PDF
         </a>
@@ -152,9 +174,28 @@ export default function LeadCaptureForm({
       >
         {state === 'submitting' ? (
           <>
-            <svg className="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" strokeOpacity="0.25" />
-              <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            <svg
+              className="animate-spin"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeOpacity="0.25"
+              />
+              <path
+                d="M12 2a10 10 0 0 1 10 10"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
             </svg>
             Sending…
           </>
@@ -163,9 +204,7 @@ export default function LeadCaptureForm({
         )}
       </button>
 
-      <p className="text-center text-[12px] text-[#9CA3AF]">
-        No spam. Unsubscribe any time.
-      </p>
+      <p className="text-center text-[12px] text-[#9CA3AF]">No spam. Unsubscribe any time.</p>
     </form>
   )
 }

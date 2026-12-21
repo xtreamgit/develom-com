@@ -19,7 +19,7 @@ export const isAdminOrEditor: Access = ({ req: { user } }) => {
   return hasRole(user, ['admin', 'editor'])
 }
 
-/** Admin can update anyone; others can only update themselves */
+/** Admin can access anyone; others can only access themselves */
 export const isAdminOrSelf: Access = ({ req: { user } }) => {
   if (hasRole(user, 'admin')) return true
   if (!user) return false
@@ -62,4 +62,9 @@ export const canPublish: FieldAccess = ({ req: { user } }) => {
 /** Field-level: only admin can update this field */
 export const isAdminField: FieldAccess = ({ req: { user } }) => {
   return hasRole(user, 'admin')
+}
+
+/** Field-level: only signed-in users can read this field */
+export const isLoggedInField: FieldAccess = ({ req: { user } }) => {
+  return Boolean(user)
 }

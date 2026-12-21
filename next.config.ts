@@ -19,6 +19,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    '/api/downloads/*': ['./private/downloads/**/*'],
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
   },
