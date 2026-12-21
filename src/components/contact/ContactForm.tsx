@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
+import { takeContactPrefill } from '@/lib/contactPrefill'
 
 type FormState = 'idle' | 'submitting' | 'success' | 'error'
 
@@ -18,6 +19,15 @@ export default function ContactForm() {
   const [state, setState] = useState<FormState>('idle')
   const [error, setError] = useState('')
   const formRef = useRef<HTMLFormElement>(null)
+
+  useEffect(() => {
+    const prefill = takeContactPrefill()
+    if (!prefill) return
+    for (const [name, value] of Object.entries(prefill)) {
+      const input = formRef.current?.elements.namedItem(name)
+      if (input instanceof HTMLInputElement && !input.value) input.value = value
+    }
+  }, [])
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
