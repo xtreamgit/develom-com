@@ -1,17 +1,14 @@
-import type { Metadata } from 'next'
+import { websiteMetadata } from '@/lib/websiteMetadata'
 import InterviewFlow from '@/components/interview/InterviewFlow'
 
-export const metadata: Metadata = {
+export const metadata = websiteMetadata({
+  path: '/ai-solution-finder',
   title: 'AI Solution Finder — Develom',
   description:
     'Answer 5 quick questions about your organization and get a personalized AI roadmap — tailored solutions, implementation paths, and honest ROI estimates.',
-  openGraph: {
-    title: 'AI Solution Finder — Develom',
-    description:
-      'Get a personalized AI roadmap for your organization in minutes. Tailored solutions, implementation paths, and honest ROI estimates.',
-    type: 'website',
-  },
-}
+  socialDescription:
+    'Get a personalized AI roadmap for your organization in minutes. Tailored solutions, implementation paths, and honest ROI estimates.',
+})
 
 const WHY_IT_WORKS = [
   {
