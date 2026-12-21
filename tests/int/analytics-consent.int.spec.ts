@@ -31,6 +31,7 @@ describe('site analytics consent', () => {
   afterEach(() => {
     cleanup()
     document.cookie = `${ANALYTICS_CONSENT_COOKIE}=; Max-Age=0; Path=/`
+    localStorage.removeItem(ANALYTICS_CONSENT_COOKIE)
     vi.unstubAllGlobals()
     vi.clearAllMocks()
   })
@@ -80,6 +81,38 @@ describe('site analytics consent', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Decline' }))
     expect(gtag).toHaveBeenLastCalledWith('consent', 'update', denied)
     expect(document.cookie).toContain(`${ANALYTICS_CONSENT_COOKIE}=false`)
+    expect(localStorage.getItem(ANALYTICS_CONSENT_COOKIE)).toMatch(/^false:/)
+    for (const filter of filters) expect(filter(event)).toBeNull()
+  })
+
+  it('updates GA and Vercel when consent changes in another tab', () => {
+    const gtag = vi.fn()
+    vi.stubGlobal('gtag', gtag)
+    render(createElement(CookieConsent))
+    expect(analytics).not.toHaveBeenCalled()
+
+    function syncConsent(choice: boolean) {
+      document.cookie = `${ANALYTICS_CONSENT_COOKIE}=${choice}; Path=/`
+      fireEvent(
+        window,
+        new StorageEvent('storage', {
+          key: ANALYTICS_CONSENT_COOKIE,
+          storageArea: localStorage,
+          newValue: `${choice}:1`,
+        }),
+      )
+    }
+
+    syncConsent(true)
+    expect(gtag).toHaveBeenLastCalledWith('consent', 'update', analyticsGranted)
+    const filters = [analytics, speedInsights].map(
+      (insights) => insights.mock.calls[0][0].beforeSend,
+    )
+    const event = { type: 'pageview' }
+    for (const filter of filters) expect(filter(event)).toBe(event)
+
+    syncConsent(false)
+    expect(gtag).toHaveBeenLastCalledWith('consent', 'update', denied)
     for (const filter of filters) expect(filter(event)).toBeNull()
   })
 })

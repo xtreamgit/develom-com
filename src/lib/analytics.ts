@@ -1,4 +1,5 @@
 export const ANALYTICS_CONSENT_COOKIE = 'consent_analytics'
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 const consentCookiePattern = new RegExp(
   `(?:^|;\\s*)${ANALYTICS_CONSENT_COOKIE}=(true|false)(?:;|$)`,
 )
@@ -6,6 +7,16 @@ const consentCookiePattern = new RegExp(
 export function readAnalyticsConsent(): boolean | null {
   const value = document.cookie.match(consentCookiePattern)?.[1]
   return value === undefined ? null : value === 'true'
+}
+
+export function saveAnalyticsConsent(analytics: boolean) {
+  const secure = location.protocol === 'https:' ? '; Secure' : ''
+  document.cookie = `${ANALYTICS_CONSENT_COOKIE}=${analytics}; Max-Age=${COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secure}`
+  try {
+    localStorage.setItem(ANALYTICS_CONSENT_COOKIE, `${analytics}:${Date.now()}`)
+  } catch {
+    // The cookie still persists the choice when local storage is unavailable.
+  }
 }
 
 function consentSettings(analytics: boolean) {

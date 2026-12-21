@@ -6,10 +6,9 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import {
   ANALYTICS_CONSENT_COOKIE,
   readAnalyticsConsent,
+  saveAnalyticsConsent,
   updateAnalyticsConsent,
 } from '@/lib/analytics'
-
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 function filterInsightsEvent<T>(event: T): T | null {
   return readAnalyticsConsent() === true ? event : null
@@ -21,16 +20,31 @@ export default function CookieConsent() {
 
   useEffect(() => {
     const stored = readAnalyticsConsent()
-    if (stored === null) {
-      const t = setTimeout(() => setBannerVisible(true), 600)
-      return () => clearTimeout(t)
-    }
+    const timer =
+      stored === null
+        ? setTimeout(() => {
+            if (readAnalyticsConsent() === null) setBannerVisible(true)
+          }, 600)
+        : undefined
     if (stored) setInsightsLoaded(true)
+
+    function onStorage(event: StorageEvent) {
+      if (event.key !== ANALYTICS_CONSENT_COOKIE || event.storageArea !== localStorage) return
+      const analytics = readAnalyticsConsent() === true
+      updateAnalyticsConsent(analytics)
+      if (analytics) setInsightsLoaded(true)
+      setBannerVisible(false)
+    }
+
+    window.addEventListener('storage', onStorage)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('storage', onStorage)
+    }
   }, [])
 
   function chooseConsent(analytics: boolean) {
-    const secure = location.protocol === 'https:' ? '; Secure' : ''
-    document.cookie = `${ANALYTICS_CONSENT_COOKIE}=${analytics}; Max-Age=${COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secure}`
+    saveAnalyticsConsent(analytics)
     updateAnalyticsConsent(analytics)
     if (analytics) setInsightsLoaded(true)
     setBannerVisible(false)
