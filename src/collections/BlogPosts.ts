@@ -1,5 +1,10 @@
 import type { CollectionConfig } from 'payload'
-import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
+import {
+  convertMarkdownToLexical,
+  editorConfigFactory,
+  EXPERIMENTAL_TableFeature,
+  lexicalEditor,
+} from '@payloadcms/richtext-lexical'
 import { canCreate, isLoggedIn, canUpdate, canDelete } from '../access/roles'
 import { setCreatedBy } from '../hooks/setCreatedBy'
 import { slugify } from '../lib/slugify'
@@ -53,7 +58,13 @@ export const BlogPosts: CollectionConfig = {
       relationTo: 'categories',
       admin: { description: 'Primary content category' },
     },
-    { name: 'body', type: 'richText' },
+    {
+      name: 'body',
+      type: 'richText',
+      editor: lexicalEditor({
+        features: ({ rootFeatures }) => [...rootFeatures, EXPERIMENTAL_TableFeature()],
+      }),
+    },
     { name: 'featuredImage', type: 'upload', relationTo: 'media' },
     {
       name: 'createdBy',
