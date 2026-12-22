@@ -40,7 +40,7 @@ export default function ContactForm() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, intent: 'discovery-call' }),
       })
 
       const body = await res.json().catch(() => ({}))
@@ -76,7 +76,16 @@ export default function ContactForm() {
             flexShrink: 0,
           }}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" width={24} height={24}>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="white"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            width={24}
+            height={24}
+          >
             <polyline points="20 6 9 17 4 12" />
           </svg>
         </div>
