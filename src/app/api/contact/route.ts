@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { createHmac, randomUUID } from 'node:crypto'
+import { after, NextRequest, NextResponse } from 'next/server'
 import nodemailer from 'nodemailer'
 import { createRateLimiter, getClientIp } from '@/lib/rateLimit'
 
@@ -16,9 +17,58 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => HTML_E
 
 const deliveryFailed = () =>
   NextResponse.json(
-    { message: "We couldn't send your message. Please try again, or email us at contact@agents.develom.com." },
+    {
+      message:
+        "We couldn't send your message. Please try again, or email us at contact@agents.develom.com.",
+    },
     { status: 503 },
   )
+
+async function sendOnboardingWebhook(
+  endpoint: string,
+  { name, email, company, message }: Record<'name' | 'email' | 'company' | 'message', string>,
+) {
+  const secret = process.env.ONBOARDING_WEBHOOK_SECRET
+  if (!secret) {
+    console.error('[onboarding-webhook] ONBOARDING_WEBHOOK_SECRET is not configured')
+    return
+  }
+
+  const deliveryId = randomUUID()
+  try {
+    const url = new URL(endpoint)
+    if (url.protocol !== 'https:') {
+      console.error('[onboarding-webhook] ONBOARDING_WEBHOOK_URL must use HTTPS')
+      return
+    }
+
+    const body = JSON.stringify({
+      event: 'client.demo_requested',
+      webhookTimestamp: Date.now(),
+      deliveryId,
+      data: { name, email, company, message },
+    })
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-delivery-id': deliveryId,
+        'x-dvlm-signature': createHmac('sha256', secret).update(body).digest('hex'),
+      },
+      body,
+      redirect: 'error',
+      signal: AbortSignal.timeout(5_000),
+    })
+    if (!response.ok) {
+      console.error('[onboarding-webhook] Receiver returned an error', {
+        deliveryId,
+        status: response.status,
+      })
+    }
+  } catch {
+    console.error('[onboarding-webhook] Delivery failed', { deliveryId })
+  }
+}
 
 export async function POST(req: NextRequest) {
   const clientLimit = checkClientRateLimit(getClientIp(req))
@@ -51,7 +101,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ message: 'Please enter a valid email address.' }, { status: 422 })
   }
   if (!message || typeof message !== 'string' || message.trim().length < 10) {
-    return NextResponse.json({ message: 'Please include a message (at least 10 characters).' }, { status: 422 })
+    return NextResponse.json(
+      { message: 'Please include a message (at least 10 characters).' },
+      { status: 422 },
+    )
   }
 
   const trimmed = {
@@ -90,7 +143,7 @@ export async function POST(req: NextRequest) {
       port: smtpPort,
       secure: smtpPort === 465,
       auth: { user: smtpUser, pass: smtpPass },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } as any)
 
     const internalText = [
@@ -136,6 +189,11 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error('[contact-form] SMTP error', err)
     return deliveryFailed()
+  }
+
+  const onboardingUrl = process.env.ONBOARDING_WEBHOOK_URL?.trim()
+  if (body.intent === 'discovery-call' && onboardingUrl) {
+    after(() => sendOnboardingWebhook(onboardingUrl, trimmed))
   }
 
   return NextResponse.json({ ok: true }, { status: 200 })

@@ -65,8 +65,9 @@ describe('ContactForm', () => {
 
   it('reports a lead with no submitted fields after the API confirms success', async () => {
     const gtag = vi.fn()
+    const fetch = vi.fn().mockResolvedValue(Response.json({ ok: true }))
     vi.stubGlobal('gtag', gtag)
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ok: true })))
+    vi.stubGlobal('fetch', fetch)
 
     const { container } = render(createElement(ContactForm))
     fireEvent.change(screen.getByLabelText(/work email/i), {
@@ -75,6 +76,11 @@ describe('ContactForm', () => {
     fireEvent.submit(container.querySelector('form')!)
 
     expect(await screen.findByText(/Message sent/)).toBeTruthy()
+    expect(fetch.mock.calls[0][0]).toBe('/api/contact')
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({
+      email: 'synthetic@example.test',
+      intent: 'discovery-call',
+    })
     expect(gtag).toHaveBeenCalledExactlyOnceWith('event', 'generate_lead', {
       form_name: 'contact',
       page_location: `${window.location.origin}/contact`,
