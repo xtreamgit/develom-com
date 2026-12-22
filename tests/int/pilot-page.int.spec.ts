@@ -74,3 +74,19 @@ it('preserves fields after a failed request so the visitor can retry', async () 
   expect(await screen.findByRole('status')).toBeTruthy()
   expect(fetch).toHaveBeenCalledTimes(2)
 })
+
+it('shows the invalid email response so the visitor can correct it', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockResolvedValue(
+        Response.json({ message: 'Please enter a valid email address.' }, { status: 400 }),
+      ),
+  )
+  render(createElement(PilotIntakeForm))
+
+  fireEvent.submit(fillIntake())
+
+  expect((await screen.findByRole('alert')).textContent).toBe('Please enter a valid email address.')
+})
