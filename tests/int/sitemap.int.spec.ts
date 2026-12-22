@@ -20,3 +20,13 @@ it('includes the Resources landing page and all three public resource pages in t
     'https://develom.com/resources/discovery',
   ])
 })
+
+it('includes the nonprofit hub first among industry entries', async () => {
+  const industryEntries = (await sitemap()).filter(({ url }) => url.includes('/industries/'))
+
+  expect(industryEntries[0]).toEqual({
+    url: 'https://develom.com/industries/nonprofit',
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  })
+})

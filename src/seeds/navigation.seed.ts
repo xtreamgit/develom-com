@@ -8,7 +8,10 @@ const navigationData = {
     {
       label: 'Industries',
       link: '/industries/oil-gas',
-      children: [{ label: 'Oil & Gas', link: '/industries/oil-gas' }],
+      children: [
+        { label: 'Nonprofit', link: '/industries/nonprofit' },
+        { label: 'Oil & Gas', link: '/industries/oil-gas' },
+      ],
     },
     { label: 'Blog', link: '/blog', children: [] },
     {
@@ -86,5 +89,8 @@ const _isMain = import.meta.url === `file://${process.argv[1]}`
 if (_isMain) {
   seedNavigation()
     .then(() => process.exit(0))
-    .catch((err) => { console.error(err); process.exit(1) })
+    .catch((err) => {
+      console.error(err)
+      process.exit(1)
+    })
 }
