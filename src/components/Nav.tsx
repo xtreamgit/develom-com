@@ -1,5 +1,10 @@
 import { getNavigation } from '@/lib/getGlobals'
-import NavClient from './NavClient'
+import NavClient, { type NavItem } from './NavClient'
+
+const INDUSTRY_LINKS = [
+  { label: 'Nonprofit', link: '/industries/nonprofit' },
+  { label: 'Oil & Gas', link: '/industries/oil-gas' },
+]
 
 const FALLBACK_NAV = [
   { label: 'Solutions', link: '/solutions', children: [] },
@@ -7,7 +12,7 @@ const FALLBACK_NAV = [
   {
     label: 'Industries',
     link: '/industries/oil-gas',
-    children: [{ label: 'Oil & Gas', link: '/industries/oil-gas' }],
+    children: INDUSTRY_LINKS,
   },
   {
     label: 'Resources',
@@ -22,12 +27,16 @@ const FALLBACK_NAV = [
 
 // Children that should always appear for specific nav labels, regardless of DB state.
 // This ensures dropdown items are visible even when the Payload global hasn't been updated.
-const REQUIRED_CHILDREN: Record<string, Array<{ label: string; link: string }>> = {
-  Resources: [
-    { label: 'AI Governance Guide', link: '/resources/ai-governance-guide' },
-    { label: 'Agentic AI Tools', link: '/resources/agentic-ai-tools' },
+const REQUIRED_CHILDREN = new Map([
+  ['Industries', INDUSTRY_LINKS],
+  [
+    'Resources',
+    [
+      { label: 'AI Governance Guide', link: '/resources/ai-governance-guide' },
+      { label: 'Agentic AI Tools', link: '/resources/agentic-ai-tools' },
+    ],
   ],
-}
+])
 
 const FALLBACK_CTA = { label: 'Get Started', link: '/contact', variant: 'primary' as const }
 
@@ -39,24 +48,17 @@ export default async function Nav() {
     nav = null
   }
 
-  let mainNav = nav?.mainNav && nav.mainNav.length > 0 ? nav.mainNav : FALLBACK_NAV
+  const configuredNav: NavItem[] = nav?.mainNav?.length ? nav.mainNav : FALLBACK_NAV
+  const mainNav = configuredNav.map((item) => {
+    const required = REQUIRED_CHILDREN.get(item.label)
+    if (!required) return item
 
-  // Backfill required children for any nav item where the DB record has none
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  mainNav = (mainNav as any[]).map((item: any) => {
-    const required = REQUIRED_CHILDREN[item.label as string]
-    if (required && (!item.children || (item.children as unknown[]).length === 0)) {
-      return { ...item, children: required }
-    }
-    return item
+    const children = item.children ?? []
+    const missing = required.filter(({ link }) => !children.some((child) => child.link === link))
+    return missing.length ? { ...item, children: [...children, ...missing] } : item
   })
 
   const ctaButton = nav?.ctaButton ?? FALLBACK_CTA
 
-  return (
-    <NavClient
-      mainNav={mainNav as Parameters<typeof NavClient>[0]['mainNav']}
-      ctaButton={ctaButton}
-    />
-  )
+  return <NavClient mainNav={mainNav} ctaButton={ctaButton} />
 }

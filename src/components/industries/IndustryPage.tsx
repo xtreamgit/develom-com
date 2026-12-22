@@ -20,37 +20,70 @@ export interface IndustryPageProps {
   eyebrow: string
   hero: { headline: string; subheadline: string; cta: string }
   problem: { headline: string; body: string }
+  stakes?: { eyebrow?: string; body: string; approachTitle?: string; approachBody?: string }
   whatWeDo: { headline: string; body: string; columns: IndustryColumn[] }
+  workedExample?: React.ReactNode
   solutions: SolutionCard[]
   faqs: IndustryFaq[]
   trust: string
   ctaClose: { headline: string; body: string; cta: string }
+  pilotLink?: { href: string; solutionsLabel: string }
 }
 
 const CARD_ICONS: Record<string, React.ReactNode> = {
   'Automate & Optimize': (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+        stroke="#2563EB"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
   'Analyze & Predict': (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M22 12h-4l-3 9L9 3l-3 9H2"
+        stroke="#2563EB"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
   'Engage & Assist': (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+        stroke="#2563EB"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
   'Protect & Detect': (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+        stroke="#2563EB"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
   'Innovate & Grow': (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+        stroke="#2563EB"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
 }
@@ -59,11 +92,14 @@ export default function IndustryPage({
   eyebrow,
   hero,
   problem,
+  stakes,
   whatWeDo,
+  workedExample,
   solutions,
   faqs,
   trust,
   ctaClose,
+  pilotLink = { href: '/ai-solution-finder', solutionsLabel: 'Start Your AI Match' },
 }: IndustryPageProps) {
   return (
     <main>
@@ -75,7 +111,12 @@ export default function IndustryPage({
           </p>
           <h1
             className="max-w-[720px] text-white"
-            style={{ fontSize: 'clamp(2rem, 3.5vw + 1rem, 3rem)', lineHeight: 1.15, fontWeight: 800, letterSpacing: '-0.02em' }}
+            style={{
+              fontSize: 'clamp(2rem, 3.5vw + 1rem, 3rem)',
+              lineHeight: 1.15,
+              fontWeight: 800,
+              letterSpacing: '-0.02em',
+            }}
           >
             {hero.headline}
           </h1>
@@ -84,7 +125,7 @@ export default function IndustryPage({
           </p>
           <div className="mt-10">
             <Link
-              href="/ai-solution-finder"
+              href={pilotLink.href}
               className="inline-block rounded-lg bg-blue px-8 py-3.5 text-[15px] font-bold tracking-wide text-white transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-navy"
             >
               {hero.cta}
@@ -100,26 +141,30 @@ export default function IndustryPage({
             <div>
               <h2
                 className="text-navy"
-                style={{ fontSize: 'clamp(1.5rem, 2.5vw + 0.5rem, 2.25rem)', fontWeight: 700, lineHeight: 1.2 }}
+                style={{
+                  fontSize: 'clamp(1.5rem, 2.5vw + 0.5rem, 2.25rem)',
+                  fontWeight: 700,
+                  lineHeight: 1.2,
+                }}
               >
                 {problem.headline}
               </h2>
-              <p className="mt-6 text-[16px] leading-[1.8] text-muted">
-                {problem.body}
-              </p>
+              <p className="mt-6 text-[16px] leading-[1.8] text-muted">{problem.body}</p>
             </div>
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-8 shadow-sm">
               <p className="text-[12px] font-semibold uppercase tracking-widest text-blue">
-                The Stakes
+                {stakes?.eyebrow ?? 'The Stakes'}
               </p>
               <p className="mt-4 text-[15px] leading-relaxed text-[#374151]">
-                Regulated industries that deploy AI without governance infrastructure don&apos;t just
-                face audit risk — they face enforcement actions built on exactly that gap.
+                {stakes?.body ??
+                  "Regulated industries that deploy AI without governance infrastructure don't just face audit risk — they face enforcement actions built on exactly that gap."}
               </p>
               <div className="mt-6 border-t border-[#E2E8F0] pt-6">
-                <p className="text-[13px] font-semibold text-navy">Develom&apos;s approach</p>
+                <p className="text-[13px] font-semibold text-navy">
+                  {stakes?.approachTitle ?? "Develom's approach"}
+                </p>
                 <p className="mt-2 text-[13px] leading-relaxed text-muted">
-                  Match first. Build second. Document throughout.
+                  {stakes?.approachBody ?? 'Match first. Build second. Document throughout.'}
                 </p>
               </div>
             </div>
@@ -133,7 +178,11 @@ export default function IndustryPage({
           <div className="mb-14">
             <h2
               className="text-navy"
-              style={{ fontSize: 'clamp(1.5rem, 2.5vw + 0.5rem, 2.25rem)', fontWeight: 700, lineHeight: 1.2 }}
+              style={{
+                fontSize: 'clamp(1.5rem, 2.5vw + 0.5rem, 2.25rem)',
+                fontWeight: 700,
+                lineHeight: 1.2,
+              }}
             >
               {whatWeDo.headline}
             </h2>
@@ -155,6 +204,8 @@ export default function IndustryPage({
         </div>
       </section>
 
+      {workedExample}
+
       {/* Solution Cards 2×2 */}
       <section className="bg-[#F8FAFC] px-6 py-20 md:py-28">
         <div className="mx-auto max-w-[1000px]">
@@ -163,7 +214,11 @@ export default function IndustryPage({
           </p>
           <h2
             className="mb-12 text-navy"
-            style={{ fontSize: 'clamp(1.5rem, 2.5vw + 0.5rem, 2.25rem)', fontWeight: 700, lineHeight: 1.2 }}
+            style={{
+              fontSize: 'clamp(1.5rem, 2.5vw + 0.5rem, 2.25rem)',
+              fontWeight: 700,
+              lineHeight: 1.2,
+            }}
           >
             What We Build For Your Industry
           </h2>
@@ -184,10 +239,10 @@ export default function IndustryPage({
           </div>
           <div className="mt-10 text-center">
             <Link
-              href="/ai-solution-finder"
+              href={pilotLink.href}
               className="inline-block rounded-lg bg-navy px-8 py-3.5 text-[15px] font-bold tracking-wide text-white transition-all hover:bg-blue focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
             >
-              Start Your AI Match
+              {pilotLink.solutionsLabel}
             </Link>
           </div>
         </div>
@@ -196,8 +251,21 @@ export default function IndustryPage({
       {/* Trust Signal */}
       <section className="border-y border-[#E2E8F0] bg-white px-6 py-14">
         <div className="mx-auto max-w-[780px] text-center">
-          <svg className="mx-auto mb-6 text-blue" width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <svg
+            className="mx-auto mb-6 text-blue"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
           <p className="text-[16px] leading-[1.8] text-[#374151] md:text-[17px]">{trust}</p>
         </div>
@@ -210,16 +278,18 @@ export default function IndustryPage({
         <div className="mx-auto max-w-[680px] text-center">
           <h2
             className="text-white"
-            style={{ fontSize: 'clamp(1.75rem, 3vw + 0.5rem, 2.5rem)', fontWeight: 700, lineHeight: 1.2 }}
+            style={{
+              fontSize: 'clamp(1.75rem, 3vw + 0.5rem, 2.5rem)',
+              fontWeight: 700,
+              lineHeight: 1.2,
+            }}
           >
             {ctaClose.headline}
           </h2>
-          <p className="mt-5 text-[17px] leading-[1.7] text-white/70">
-            {ctaClose.body}
-          </p>
+          <p className="mt-5 text-[17px] leading-[1.7] text-white/70">{ctaClose.body}</p>
           <div className="mt-10">
             <Link
-              href="/ai-solution-finder"
+              href={pilotLink.href}
               className="inline-block rounded-lg bg-blue px-10 py-4 text-[15px] font-bold tracking-wide text-white transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-navy"
             >
               {ctaClose.cta}
@@ -243,10 +313,7 @@ function IndustryFaqSection({ faqs }: { faqs: IndustryFaq[] }) {
   }
 
   return (
-    <section
-      aria-labelledby="industry-faq-heading"
-      className="bg-[#F8FAFC] px-6 py-20 md:py-28"
-    >
+    <section aria-labelledby="industry-faq-heading" className="bg-[#F8FAFC] px-6 py-20 md:py-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
