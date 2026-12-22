@@ -75,7 +75,11 @@ export async function seedNavigation() {
   const payload = await getPayload({ config: configPromise })
 
   console.log('  Seeding navigation global...')
-  await payload.updateGlobal({ slug: 'navigation', data: navigationData })
+  await payload.updateGlobal({
+    slug: 'navigation',
+    data: navigationData,
+    context: { disableRevalidate: true },
+  })
   console.log('  ✓ Navigation global seeded')
 
   console.log('  Seeding site-settings global...')

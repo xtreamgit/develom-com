@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache'
 import type { GlobalConfig } from 'payload'
 import { isLoggedIn, isAdminOrEditor } from '../access/roles'
 
@@ -9,6 +10,14 @@ export const Navigation: GlobalConfig = {
   },
   admin: {
     group: 'Site Config',
+  },
+  hooks: {
+    afterChange: [
+      ({ context, doc }) => {
+        if (!context?.disableRevalidate) revalidatePath('/(site)', 'layout')
+        return doc
+      },
+    ],
   },
   fields: [
     {

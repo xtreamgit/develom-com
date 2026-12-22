@@ -42,6 +42,7 @@ async function run() {
   await payload.updateGlobal({
     slug: 'navigation',
     data: { ...(nav as any), mainNav: updatedNav },
+    context: { disableRevalidate: true },
   })
 
   console.log('✓ Navigation global patched — Resources dropdown updated.')
