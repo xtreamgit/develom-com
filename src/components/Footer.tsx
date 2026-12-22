@@ -106,6 +106,12 @@ export default async function Footer({ cookieSettings }: { cookieSettings: React
             >
               Trust &amp; Security
             </Link>
+            <Link
+              href="/pilot"
+              className="text-micro text-white/70 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-signal"
+            >
+              AI Pilot
+            </Link>
             {cookieSettings}
           </div>
           {socialLinks.length > 0 && (
@@ -119,7 +125,13 @@ export default async function Footer({ cookieSettings }: { cookieSettings: React
                   aria-label={social.label}
                   className="opacity-50 hover:opacity-100 transition-opacity"
                 >
-                  <Image src={social.icon} alt={social.label} width={20} height={20} className="invert" />
+                  <Image
+                    src={social.icon}
+                    alt={social.label}
+                    width={20}
+                    height={20}
+                    className="invert"
+                  />
                 </a>
               ))}
             </div>

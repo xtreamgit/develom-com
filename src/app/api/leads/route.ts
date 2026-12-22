@@ -43,6 +43,19 @@ export async function POST(req: NextRequest) {
     company: typeof company === 'string' ? company.trim() : undefined,
     source: typeof source === 'string' ? source.trim() : 'ai-governance-guide',
   }
+  const isPilot = trimmed.source === 'client-pilot'
+  if (
+    isPilot &&
+    (!trimmed.company ||
+      trimmed.name.length > 120 ||
+      trimmed.email.length > 254 ||
+      trimmed.company.length > 160)
+  ) {
+    return NextResponse.json(
+      { message: 'Please check your name, email, and organization.' },
+      { status: 422 },
+    )
+  }
 
   try {
     const payload = await getPayload({ config: configPromise })
@@ -51,6 +64,13 @@ export async function POST(req: NextRequest) {
       data: trimmed,
     })
   } catch (err) {
+    if (isPilot) {
+      console.error('[leads] Pilot lead could not be saved')
+      return NextResponse.json(
+        { message: 'Could not save your pilot request. Please try again.' },
+        { status: 503 },
+      )
+    }
     console.error('[leads] DB insert error', err)
   }
 
@@ -60,6 +80,7 @@ export async function POST(req: NextRequest) {
   const smtpPass = process.env.SMTP_PASS
   const toEmail = process.env.CONTACT_TO_EMAIL || 'hector@develom.com'
   const fromEmail = process.env.EMAIL_FROM ?? smtpUser ?? 'contact@develom.com'
+  const leadLabel = isPilot ? 'Client Pilot' : 'AI Governance Guide'
 
   if (smtpHost && smtpUser && smtpPass) {
     try {
@@ -74,9 +95,9 @@ export async function POST(req: NextRequest) {
       await transporter.sendMail({
         from: `Develom <${fromEmail}>`,
         to: toEmail,
-        subject: `New lead: ${trimmed.name}${trimmed.company ? ` — ${trimmed.company}` : ''} [AI Governance Guide]`,
+        subject: `New lead: ${trimmed.name}${trimmed.company ? ` — ${trimmed.company}` : ''} [${leadLabel}]`,
         text: [
-          `New lead captured via AI Governance Guide page.`,
+          `New lead captured via ${leadLabel} page.`,
           '',
           `Name: ${trimmed.name}`,
           `Email: ${trimmed.email}`,

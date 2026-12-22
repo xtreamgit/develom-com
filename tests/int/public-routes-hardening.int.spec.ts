@@ -123,6 +123,67 @@ describe('Public API routes hardening', () => {
     expect(otherClient.status).toBe(200)
   })
 
+  it('records a pilot intake and labels its notification without issuing a download', async () => {
+    vi.stubEnv('SMTP_HOST', 'smtp.example.com')
+    vi.stubEnv('SMTP_USER', 'test-user')
+    vi.stubEnv('SMTP_PASS', 'test-password')
+    const { POST } = await import('@/app/api/leads/route')
+    const response = await POST(
+      postJson('http://localhost/api/leads', {
+        name: ' Taylor Pilot ',
+        email: 'Taylor@example.com',
+        company: ' Example Organization ',
+        source: 'client-pilot',
+      }),
+    )
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ ok: true })
+    expect(mocks.payloadCreate).toHaveBeenCalledWith({
+      collection: 'leads',
+      data: {
+        name: 'Taylor Pilot',
+        email: 'taylor@example.com',
+        company: 'Example Organization',
+        source: 'client-pilot',
+      },
+    })
+    expect(mocks.sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({ subject: expect.stringContaining('[Client Pilot]') }),
+    )
+  })
+
+  it('rejects a pilot intake without an organization', async () => {
+    const { POST } = await import('@/app/api/leads/route')
+    const response = await POST(
+      postJson('http://localhost/api/leads', {
+        name: 'Taylor Pilot',
+        email: 'taylor@example.com',
+        company: ' ',
+        source: 'client-pilot',
+      }),
+    )
+
+    expect(response.status).toBe(422)
+    expect(mocks.payloadCreate).not.toHaveBeenCalled()
+  })
+
+  it('returns an error when a pilot intake cannot be saved', async () => {
+    mocks.payloadCreate.mockRejectedValueOnce(new Error('store unavailable'))
+    const { POST } = await import('@/app/api/leads/route')
+    const response = await POST(
+      postJson('http://localhost/api/leads', {
+        name: 'Taylor Pilot',
+        email: 'taylor@example.com',
+        company: 'Example Organization',
+        source: 'client-pilot',
+      }),
+    )
+
+    expect(response.status).toBe(503)
+    expect(mocks.sendMail).not.toHaveBeenCalled()
+  })
+
   it('rate limits POST /api/leads per client IP', async () => {
     const { POST } = await import('@/app/api/leads/route')
     const body = {

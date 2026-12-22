@@ -53,3 +53,13 @@ it('includes the nonprofit link when the CMS lookup fails', async () => {
 
   expect(await renderIndustriesMenu()).toEqual([nonprofit, oilGas])
 })
+
+it('includes the pilot link alongside CMS-configured navigation', async () => {
+  vi.mocked(getNavigation).mockResolvedValueOnce({
+    id: 1,
+    mainNav: [{ label: 'Solutions', link: '/solutions' }],
+  })
+
+  const { getAllByRole } = render(await Nav())
+  expect(getAllByRole('link', { name: 'AI Pilot' })[0].getAttribute('href')).toBe('/pilot')
+})
