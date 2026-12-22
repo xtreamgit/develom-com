@@ -50,6 +50,7 @@ const nextConfig: NextConfig = {
       },
     ],
     remotePatterns: [
+      new URL('https://develom-com.vercel.app/api/media/file/**'),
       {
         protocol: 'https',
         hostname: '*.public.blob.vercel-storage.com',
