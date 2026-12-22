@@ -152,6 +152,25 @@ describe('Public API routes hardening', () => {
     expect(mocks.sendMail).toHaveBeenCalledWith(
       expect.objectContaining({ subject: expect.stringContaining('[Client Pilot]') }),
     )
+    expect(mocks.sendMail.mock.calls[0][0].replyTo).toBe('taylor@example.com')
+  })
+
+  it('leaves Reply-To unchanged for governance guide notifications', async () => {
+    vi.stubEnv('SMTP_HOST', 'smtp.example.com')
+    vi.stubEnv('SMTP_USER', 'test-user')
+    vi.stubEnv('SMTP_PASS', 'test-password')
+    const { POST } = await import('@/app/api/leads/route')
+
+    await POST(
+      postJson('http://localhost/api/leads', {
+        name: 'Taylor Reader',
+        email: 'taylor@example.com',
+        source: 'ai-governance-guide',
+      }),
+    )
+
+    expect(mocks.sendMail).toHaveBeenCalledTimes(1)
+    expect(mocks.sendMail.mock.calls[0][0]).not.toHaveProperty('replyTo')
   })
 
   it('rejects a pilot intake without an organization', async () => {

@@ -104,6 +104,7 @@ export async function POST(req: NextRequest) {
       await transporter.sendMail({
         from: `Develom <${fromEmail}>`,
         to: toEmail,
+        ...(isPilot ? { replyTo: trimmed.email } : {}),
         subject: `New lead: ${trimmed.name}${trimmed.company ? ` — ${trimmed.company}` : ''} [${leadLabel}]`,
         text: [
           `New lead captured via ${leadLabel} page.`,
