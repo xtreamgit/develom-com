@@ -154,7 +154,10 @@ function GrantReportingExample() {
           donor records and beneficiary records in this example are all synthetic.
         </p>
         <div className="mt-8 grid items-start gap-8 md:grid-cols-[1fr_320px]">
-          <ol className="divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]">
+          <ol
+            role="list"
+            className="divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]"
+          >
             {grantSteps.map(({ title, body }, index) => (
               <li key={title} className="flex gap-4 p-5">
                 <span
