@@ -30,3 +30,7 @@ it('includes the nonprofit hub first among industry entries', async () => {
     priority: 0.7,
   })
 })
+
+it('includes the public pilot page', async () => {
+  expect((await sitemap()).map(({ url }) => url)).toContain('https://develom.com/pilot')
+})

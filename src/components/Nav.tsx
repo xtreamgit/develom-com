@@ -6,6 +6,8 @@ const INDUSTRY_LINKS = [
   { label: 'Oil & Gas', link: '/industries/oil-gas' },
 ]
 
+const PILOT_LINK = { label: 'AI Pilot', link: '/pilot', children: [] }
+
 const FALLBACK_NAV = [
   { label: 'Solutions', link: '/solutions', children: [] },
   { label: 'Use Cases', link: '/use-cases', children: [] },
@@ -23,6 +25,7 @@ const FALLBACK_NAV = [
     ],
   },
   { label: 'Blog', link: '/blog', children: [] },
+  PILOT_LINK,
 ]
 
 // Children that should always appear for specific nav labels, regardless of DB state.
@@ -57,6 +60,15 @@ export default async function Nav() {
     const missing = required.filter(({ link }) => !children.some((child) => child.link === link))
     return missing.length ? { ...item, children: [...children, ...missing] } : item
   })
+  if (
+    !mainNav.some(
+      (item) =>
+        item.link === PILOT_LINK.link ||
+        item.children?.some((child) => child.link === PILOT_LINK.link),
+    )
+  ) {
+    mainNav.push(PILOT_LINK)
+  }
 
   const ctaButton = nav?.ctaButton ?? FALLBACK_CTA
 

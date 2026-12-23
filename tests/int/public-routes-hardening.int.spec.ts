@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { NextRequest } from 'next/server'
+import { ValidationError } from 'payload'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
@@ -17,8 +18,8 @@ vi.mock('nodemailer', () => ({
 
 vi.mock('@payload-config', () => ({ default: {} }))
 
-vi.mock('payload', () => ({
-  ValidationError: class ValidationError extends Error {},
+vi.mock('payload', async (importOriginal) => ({
+  ValidationError: (await importOriginal<typeof import('payload')>()).ValidationError,
   getPayload: async () => ({
     create: mocks.payloadCreate,
     find: mocks.payloadFind,
@@ -121,6 +122,123 @@ describe('Public API routes hardening', () => {
       postJson('http://localhost/api/contact', body, { 'x-forwarded-for': '198.51.100.2' }),
     )
     expect(otherClient.status).toBe(200)
+  })
+
+  it('records a pilot intake and labels its notification without issuing a download', async () => {
+    vi.stubEnv('SMTP_HOST', 'smtp.example.com')
+    vi.stubEnv('SMTP_USER', 'test-user')
+    vi.stubEnv('SMTP_PASS', 'test-password')
+    const { POST } = await import('@/app/api/leads/route')
+    const response = await POST(
+      postJson('http://localhost/api/leads', {
+        name: ' Taylor Pilot ',
+        email: 'Taylor@example.com',
+        company: ' Example Organization ',
+        source: 'client-pilot',
+      }),
+    )
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ ok: true })
+    expect(mocks.payloadCreate).toHaveBeenCalledWith({
+      collection: 'leads',
+      data: {
+        name: 'Taylor Pilot',
+        email: 'taylor@example.com',
+        company: 'Example Organization',
+        source: 'client-pilot',
+      },
+    })
+    expect(mocks.sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({ subject: expect.stringContaining('[Client Pilot]') }),
+    )
+    expect(mocks.sendMail.mock.calls[0][0].replyTo).toBe('taylor@example.com')
+  })
+
+  it('leaves Reply-To unchanged for governance guide notifications', async () => {
+    vi.stubEnv('SMTP_HOST', 'smtp.example.com')
+    vi.stubEnv('SMTP_USER', 'test-user')
+    vi.stubEnv('SMTP_PASS', 'test-password')
+    const { POST } = await import('@/app/api/leads/route')
+
+    await POST(
+      postJson('http://localhost/api/leads', {
+        name: 'Taylor Reader',
+        email: 'taylor@example.com',
+        source: 'ai-governance-guide',
+      }),
+    )
+
+    expect(mocks.sendMail).toHaveBeenCalledTimes(1)
+    expect(mocks.sendMail.mock.calls[0][0]).not.toHaveProperty('replyTo')
+  })
+
+  it('rejects a pilot intake without an organization', async () => {
+    const { POST } = await import('@/app/api/leads/route')
+    const response = await POST(
+      postJson('http://localhost/api/leads', {
+        name: 'Taylor Pilot',
+        email: 'taylor@example.com',
+        company: ' ',
+        source: 'client-pilot',
+      }),
+    )
+
+    expect(response.status).toBe(422)
+    expect(mocks.payloadCreate).not.toHaveBeenCalled()
+  })
+
+  it('rejects a malformed pilot email before contacting Payload', async () => {
+    const { POST } = await import('@/app/api/leads/route')
+    const response = await POST(
+      postJson('http://localhost/api/leads', {
+        name: 'Taylor Pilot',
+        email: 'not-an-email',
+        company: 'Example Organization',
+        source: 'client-pilot',
+      }),
+    )
+
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ message: 'Please enter a valid email address.' })
+    expect(mocks.payloadCreate).not.toHaveBeenCalled()
+  })
+
+  it('reports stricter email validation from Payload as an invalid pilot request', async () => {
+    mocks.payloadCreate.mockRejectedValueOnce(
+      new ValidationError({
+        errors: [{ path: 'email', message: 'Invalid email address' }],
+      }),
+    )
+    const { POST } = await import('@/app/api/leads/route')
+    const response = await POST(
+      postJson('http://localhost/api/leads', {
+        name: 'Taylor Pilot',
+        email: 'taylor..pilot@example.com',
+        company: 'Example Organization',
+        source: 'client-pilot',
+      }),
+    )
+
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ message: 'Please enter a valid email address.' })
+    expect(mocks.sendMail).not.toHaveBeenCalled()
+  })
+
+  it('returns an error when a pilot intake cannot be saved', async () => {
+    mocks.payloadCreate.mockRejectedValueOnce(new Error('store unavailable'))
+    const { POST } = await import('@/app/api/leads/route')
+    const response = await POST(
+      postJson('http://localhost/api/leads', {
+        name: 'Taylor Pilot',
+        email: 'taylor@example.com',
+        company: 'Example Organization',
+        source: 'client-pilot',
+      }),
+    )
+
+    expect(response.status).toBe(503)
+    expect(mocks.sendMail).not.toHaveBeenCalled()
   })
 
   it('rate limits POST /api/leads per client IP', async () => {

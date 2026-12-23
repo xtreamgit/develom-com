@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import nodemailer from 'nodemailer'
-import { getPayload } from 'payload'
+import { getPayload, ValidationError } from 'payload'
 import configPromise from '@payload-config'
 import { createRateLimiter, getClientIp } from '@/lib/rateLimit'
 import { buildGatedDownloadUrl } from '@/lib/gatedDownloads'
@@ -29,19 +29,35 @@ export async function POST(req: NextRequest) {
     company?: string
     source?: string
   }
+  const leadSource = typeof source === 'string' ? source.trim() : 'ai-governance-guide'
+  const isPilot = leadSource === 'client-pilot'
 
   if (!name || typeof name !== 'string' || name.trim().length < 2) {
     return NextResponse.json({ message: 'Please enter your full name.' }, { status: 422 })
   }
-  if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return NextResponse.json({ message: 'Please enter a valid email address.' }, { status: 422 })
+  if (
+    !email ||
+    typeof email !== 'string' ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    (isPilot && email.length > 254)
+  ) {
+    return NextResponse.json(
+      { message: 'Please enter a valid email address.' },
+      { status: isPilot ? 400 : 422 },
+    )
   }
 
   const trimmed = {
     name: name.trim(),
     email: email.trim().toLowerCase(),
     company: typeof company === 'string' ? company.trim() : undefined,
-    source: typeof source === 'string' ? source.trim() : 'ai-governance-guide',
+    source: leadSource,
+  }
+  if (isPilot && (!trimmed.company || trimmed.name.length > 120 || trimmed.company.length > 160)) {
+    return NextResponse.json(
+      { message: 'Please check your name, email, and organization.' },
+      { status: 422 },
+    )
   }
 
   try {
@@ -51,6 +67,19 @@ export async function POST(req: NextRequest) {
       data: trimmed,
     })
   } catch (err) {
+    if (isPilot) {
+      if (err instanceof ValidationError && err.data.errors.some(({ path }) => path === 'email')) {
+        return NextResponse.json(
+          { message: 'Please enter a valid email address.' },
+          { status: 400 },
+        )
+      }
+      console.error('[leads] Pilot lead could not be saved')
+      return NextResponse.json(
+        { message: 'Could not save your pilot request. Please try again.' },
+        { status: 503 },
+      )
+    }
     console.error('[leads] DB insert error', err)
   }
 
@@ -60,6 +89,7 @@ export async function POST(req: NextRequest) {
   const smtpPass = process.env.SMTP_PASS
   const toEmail = process.env.CONTACT_TO_EMAIL || 'hector@develom.com'
   const fromEmail = process.env.EMAIL_FROM ?? smtpUser ?? 'contact@develom.com'
+  const leadLabel = isPilot ? 'Client Pilot' : 'AI Governance Guide'
 
   if (smtpHost && smtpUser && smtpPass) {
     try {
@@ -74,9 +104,10 @@ export async function POST(req: NextRequest) {
       await transporter.sendMail({
         from: `Develom <${fromEmail}>`,
         to: toEmail,
-        subject: `New lead: ${trimmed.name}${trimmed.company ? ` — ${trimmed.company}` : ''} [AI Governance Guide]`,
+        ...(isPilot ? { replyTo: trimmed.email } : {}),
+        subject: `New lead: ${trimmed.name}${trimmed.company ? ` — ${trimmed.company}` : ''} [${leadLabel}]`,
         text: [
-          `New lead captured via AI Governance Guide page.`,
+          `New lead captured via ${leadLabel} page.`,
           '',
           `Name: ${trimmed.name}`,
           `Email: ${trimmed.email}`,

@@ -54,6 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: 'https://develom.com/blog', changeFrequency: 'weekly', priority: 0.8 },
     { url: 'https://develom.com/contact', changeFrequency: 'yearly', priority: 0.7 },
     { url: 'https://develom.com/trust', changeFrequency: 'monthly', priority: 0.8 },
+    { url: 'https://develom.com/pilot', changeFrequency: 'monthly', priority: 0.8 },
     { url: 'https://develom.com/privacy-policy', changeFrequency: 'yearly', priority: 0.4 },
     { url: 'https://develom.com/terms', changeFrequency: 'yearly', priority: 0.4 },
     ...blogEntries,
