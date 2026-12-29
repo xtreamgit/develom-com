@@ -109,6 +109,32 @@
   padding-left: 1.5em;
 }
 
+.postBody ul {
+  list-style-type: disc;
+}
+
+.postBody ul ul {
+  list-style-type: circle;
+}
+
+.postBody ul ul ul {
+  list-style-type: square;
+}
+
+.postBody ol {
+  list-style-type: decimal;
+}
+
+.postBody ol ol {
+  list-style-type: lower-alpha;
+}
+
+.postBody li > ul,
+.postBody li > ol {
+  margin-top: 0.4em;
+  margin-bottom: 0;
+}
+
 .postBody li {
   font-size: 17px;
   line-height: 1.75;
