@@ -136,7 +136,7 @@ export default async function BlogPage({ searchParams }: PageProps) {
         {/* ── Left sidebar ── */}
         <aside className={styles.sidebar}>
           <p className={styles.sidebarSectionLabel}>Browse by topic</p>
-          <h2 className={styles.sidebarTitle}>Latest Articles</h2>
+          <h1 className={styles.sidebarTitle}>Latest Articles</h1>
 
           <ul className={styles.sidebarNav}>
             {navItems.map((cat) => {

@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'AI Governance Methods Guide — Develom',
   description:
     'A practical framework for organizations implementing AI — covering governance models, risk assessment, compliance alignment, and responsible deployment practices. Free download.',
+  alternates: { canonical: 'https://develom.com/resources/ai-governance-guide' },
   openGraph: {
     title: 'AI Governance Methods Guide — Develom',
     description:
