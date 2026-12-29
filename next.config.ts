@@ -23,7 +23,14 @@ const nextConfig: NextConfig = {
     '/api/downloads/*': ['./private/downloads/**/*'],
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      {
+        source: '/((?!api/media/file/).*)',
+        has: [{ type: 'host', value: 'develom-com.vercel.app' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+    ]
   },
   async redirects() {
     return [
