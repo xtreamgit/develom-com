@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: 'Resources | Develom',
   description:
     'Practical guides, tool references, and discovery tools for teams building AI in regulated industries.',
+  alternates: { canonical: 'https://develom.com/resources' },
 }
 
 export default function ResourcesPage() {

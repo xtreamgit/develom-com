@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
+Allow: /api/media/file/
 Disallow: /admin/
 Disallow: /api/
+Disallow: /portal/
 
 Sitemap: https://develom.com/sitemap.xml

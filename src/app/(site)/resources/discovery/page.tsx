@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'Solution Discovery | Develom',
   description:
     'Not sure which AI solution fits your team? Talk to Velom — our AI discovery guide will find the right fit in minutes.',
+  alternates: { canonical: 'https://develom.com/resources/discovery' },
 }
 
 export default function DiscoveryPage() {
